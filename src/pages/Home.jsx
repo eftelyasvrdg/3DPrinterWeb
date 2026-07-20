@@ -1,5 +1,6 @@
 import Header from "../components/Header";
 import f16Main from "../assets/f16_main1.jpg";
+import fuze from "../assets/fuze_arkaplansiz.png";
 
 export default function Home() {
   return (
@@ -19,6 +20,13 @@ export default function Home() {
 
         {/* Header hero'nun üstünde */}
         <Header />
+
+        {/* Sağ üst — füze görseli (header'ın altında) */}
+        <img
+          src={fuze}
+          alt="Füze"
+          className="absolute right-6 top-24 z-10 w-56 drop-shadow-2xl md:right-12 md:w-72"
+        />
 
         {/* Hero başlık — sol alt */}
         <div className="absolute bottom-14 left-6 z-10 max-w-4xl md:left-12">

@@ -77,6 +77,7 @@ export default function Header() {
                     : "text-white/90 drop-shadow hover:bg-white/10")
                 }
               >
+                {/* headerdaki beyaz alanın ordaki renk*/}
                 <span className={isActive ? "text-[#40826D]" : "text-current"}>
                   <NavIcon name={item.icon} />
                 </span>
