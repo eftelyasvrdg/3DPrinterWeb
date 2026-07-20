@@ -1,0 +1,99 @@
+import { useState } from "react";
+
+// Menü ikonları (harici kütüphane yok — inline SVG, currentColor ile renk alır)
+const icons = {
+  home: (
+    <path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" />
+  ),
+  cube: (
+    <path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Zm0 0v18M3 7.5l9 4.5 9-4.5" />
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </>
+  ),
+};
+
+function NavIcon({ name }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+      aria-hidden="true"
+    >
+      {icons[name]}
+    </svg>
+  );
+}
+
+export default function Header() {
+  const nav = [
+    { label: "Ana Sayfa", href: "#", icon: "home" },
+    { label: "Ürünler", href: "#urunler", icon: "cube" },
+    { label: "Hakkımızda", href: "#hakkimizda", icon: "info" },
+    { label: "İletişim", href: "#iletisim", icon: "mail" },
+  ];
+
+  // Tıklanan öğe aktif olur (varsayılan: ilk öğe)
+  const [active, setActive] = useState(0);
+
+  return (
+    <header className="absolute inset-x-0 top-0 z-20">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+        {/* Logo */}
+        <a href="#" className="flex items-center gap-2 text-xl font-bold tracking-wide text-white drop-shadow">
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/15 backdrop-blur ring-1 ring-white/25">
+            F16
+          </span>
+          <span>FORGE</span>
+        </a>
+
+        {/* Orta menü — tıklanan öğe beyaz pill olur */}
+        <nav className="hidden items-center gap-2 md:flex">
+          {nav.map((item, i) => {
+            const isActive = active === i;
+            return (
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={() => setActive(i)}
+                className={
+                  "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all " +
+                  (isActive
+                    ? "bg-white text-slate-900 shadow-lg"
+                    : "text-white/90 drop-shadow hover:bg-white/10")
+                }
+              >
+                <span className={isActive ? "text-[#40826D]" : "text-current"}>
+                  <NavIcon name={item.icon} />
+                </span>
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Sağ taraf */}
+        <a
+          href="#iletisim"
+          className="rounded-full bg-white/15 px-5 py-2 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-white/25"
+        >
+          Teklif Al
+        </a>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ender-3-v3",
+    "name": "Ender-3 V3 SE",
+    "brand": "Creality",
+    "category": "FDM",
+    "price": 6499,
+    "currency": "TRY",
+    "buildVolume": "220 × 220 × 250 mm",
+    "image": "https://images.unsplash.com/photo-1631541910232-3f28b7d4a1c6?auto=format&fit=crop&w=800&q=60",
+    "description": "Otomatik tabla hizalama ve yüksek hızlı baskı sunan, yeni başlayanlar için ideal FDM yazıcı.",
+    "inStock": true
+  },
+  {
+    "id": "prusa-mk4",
+    "name": "Original Prusa MK4",
+    "brand": "Prusa",
+    "category": "FDM",
+    "price": 39900,
+    "currency": "TRY",
+    "buildVolume": "250 × 210 × 220 mm",
+    "image": "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=800&q=60",
+    "description": "Sensörlü ekstrüder ve otomatik kalibrasyon ile güvenilir, profesyonel sınıf baskı.",
+    "inStock": true
+  },
+  {
+    "id": "bambu-x1c",
+    "name": "Bambu Lab X1 Carbon",
+    "brand": "Bambu Lab",
+    "category": "FDM",
+    "price": 54900,
+    "currency": "TRY",
+    "buildVolume": "256 × 256 × 256 mm",
+    "image": "https://images.unsplash.com/photo-1615819949185-79e17c33c0a1?auto=format&fit=crop&w=800&q=60",
+    "description": "Çoklu renk desteği, LiDAR tarama ve çok yüksek hızlarda hassas baskı.",
+    "inStock": false
+  },
+  {
+    "id": "elegoo-mars-4",
+    "name": "Elegoo Mars 4 Ultra",
+    "brand": "Elegoo",
+    "category": "Reçine",
+    "price": 8999,
+    "currency": "TRY",
+    "buildVolume": "153 × 77 × 165 mm",
+    "image": "https://images.unsplash.com/photo-1567095761054-7a02e69e5c43?auto=format&fit=crop&w=800&q=60",
+    "description": "9K çözünürlüklü mono LCD ile ultra detaylı reçine baskıları.",
+    "inStock": true
+  }
+]
