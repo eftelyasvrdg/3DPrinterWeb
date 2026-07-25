@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 // Menü ikonları (harici kütüphane yok — inline SVG, currentColor ile renk alır)
 const icons = {
@@ -50,8 +50,41 @@ export default function Header() {
   // Tıklanan öğe aktif olur (varsayılan: ilk öğe)
   const [active, setActive] = useState(0);
 
+  // Aşağı scroll'da gizlen, yukarı scroll'da görün
+  const [hidden, setHidden] = useState(false);
+  // Sayfanın en üstünde değilken header'a blurlu arka plan gelsin
+  const [scrolled, setScrolled] = useState(false);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      // Sayfanın en üstündeyken her zaman görünür kalsın
+      if (currentY < 10) {
+        setHidden(false);
+      } else if (currentY > lastScrollY.current) {
+        setHidden(true); // aşağı scroll → gizle
+      } else {
+        setHidden(false); // yukarı scroll → göster
+      }
+      setScrolled(currentY > 10);
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <header className="absolute inset-x-0 top-0 z-20">
+    <header
+      className={
+        "fixed inset-x-0 top-0 z-20 transition-all duration-300 " +
+        (hidden ? "-translate-y-full" : "translate-y-0") +
+        (scrolled
+          ? " bg-slate-900/30 backdrop-blur-md ring-1 ring-white/10 shadow-lg"
+          : " bg-transparent")
+      }
+    >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
         {/* Logo */}
         <a href="#" className="flex items-center gap-2 text-xl font-bold tracking-wide text-white drop-shadow">
