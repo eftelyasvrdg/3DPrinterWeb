@@ -1,50 +1,50 @@
 [
   {
-    "id": "ender-3-v3",
-    "name": "Ender-3 V3 SE",
-    "brand": "Creality",
-    "category": "FDM",
-    "price": 6499,
-    "currency": "TRY",
-    "buildVolume": "220 × 220 × 250 mm",
-    "image": "https://images.unsplash.com/photo-1631541910232-3f28b7d4a1c6?auto=format&fit=crop&w=800&q=60",
-    "description": "Otomatik tabla hizalama ve yüksek hızlı baskı sunan, yeni başlayanlar için ideal FDM yazıcı.",
-    "inStock": true
+    "id": "f16-scale-148",
+    "name": "F-16 1:48 Ölçek Model",
+    "category": "Ölçek Model",
+    "material": "Reçine · Elde boyalı",
+    "description": "Gerçek F-16 hatlarını birebir yansıtan, koleksiyonluk detaylı ölçek model.",
+    "image": ""
   },
   {
-    "id": "prusa-mk4",
-    "name": "Original Prusa MK4",
-    "brand": "Prusa",
-    "category": "FDM",
-    "price": 39900,
-    "currency": "TRY",
-    "buildVolume": "250 × 210 × 220 mm",
-    "image": "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=800&q=60",
-    "description": "Sensörlü ekstrüder ve otomatik kalibrasyon ile güvenilir, profesyonel sınıf baskı.",
-    "inStock": true
+    "id": "f16-cockpit",
+    "name": "F-16 Kokpit Replikası",
+    "category": "Replika",
+    "material": "PLA+ · Modüler",
+    "description": "Gösterge paneli ve kanopi detaylarıyla masaüstü kokpit replikası.",
+    "image": ""
   },
   {
-    "id": "bambu-x1c",
-    "name": "Bambu Lab X1 Carbon",
-    "brand": "Bambu Lab",
-    "category": "FDM",
-    "price": 54900,
-    "currency": "TRY",
-    "buildVolume": "256 × 256 × 256 mm",
-    "image": "https://images.unsplash.com/photo-1615819949185-79e17c33c0a1?auto=format&fit=crop&w=800&q=60",
-    "description": "Çoklu renk desteği, LiDAR tarama ve çok yüksek hızlarda hassas baskı.",
-    "inStock": false
+    "id": "f16-desk-metal",
+    "name": "F-16 Masaüstü Model — Metalik",
+    "category": "Masaüstü",
+    "material": "PLA · Metalik kaplama",
+    "description": "Metalik kaplamalı, stand üzerinde sergilenen şık masaüstü modeli.",
+    "image": ""
   },
   {
-    "id": "elegoo-mars-4",
-    "name": "Elegoo Mars 4 Ultra",
-    "brand": "Elegoo",
-    "category": "Reçine",
-    "price": 8999,
-    "currency": "TRY",
-    "buildVolume": "153 × 77 × 165 mm",
-    "image": "https://images.unsplash.com/photo-1567095761054-7a02e69e5c43?auto=format&fit=crop&w=800&q=60",
-    "description": "9K çözünürlüklü mono LCD ile ultra detaylı reçine baskıları.",
-    "inStock": true
+    "id": "f16-keychain",
+    "name": "F-16 Anahtarlık Seti",
+    "category": "Aksesuar",
+    "material": "PETG · Dayanıklı",
+    "description": "Günlük kullanıma uygun, hafif ve dayanıklı mini F-16 anahtarlıkları.",
+    "image": ""
+  },
+  {
+    "id": "f16-wall-art",
+    "name": "F-16 Duvar Panosu",
+    "category": "Dekor",
+    "material": "PLA · Çok renkli",
+    "description": "Silüet ve rozet detaylarıyla duvara asılabilen dekoratif pano.",
+    "image": ""
+  },
+  {
+    "id": "f16-custom-squadron",
+    "name": "Özel Filo Modeli",
+    "category": "Kişiye Özel",
+    "material": "Reçine · Sipariş üzerine",
+    "description": "Kendi filo numaran ve boya şemanla üretilen kişiye özel F-16 modeli.",
+    "image": ""
   }
 ]

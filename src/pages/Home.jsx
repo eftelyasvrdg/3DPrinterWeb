@@ -1,4 +1,5 @@
 import Header from "../components/Header";
+import BestSellers from "../components/BestSellers";
 import f16Main from "../assets/f16_main1.jpg";
 import fuze from "../assets/fuze_arkaplansiz.png";
 
@@ -36,10 +37,13 @@ export default function Home() {
           <h1 className="text-6xl font-bold leading-[0.95] text-white md:text-8xl">
             F-16
             <br />
-            <span className="text-white/80">FIGHTING FALCON</span>
+            <span className="text-white/60">FIGHTING FALCON</span>
           </h1>
         </div>
       </section>
+
+      {/* Çok Satanlar */}
+      <BestSellers />
     </div>
   );
 }

@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/* Marka renkleri — tek yerden yönetilir. Kullanım: bg-brand, text-brand, ring-brand */
+@theme {
+  --color-brand: #40826d;
+  --color-brand-light: #7fb3a0;
+  --color-brand-dark: #2f6152;
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+/* Yatay kaydırmada scrollbar'ı gizle */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
