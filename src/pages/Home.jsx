@@ -1,5 +1,6 @@
 import Header from "../components/Header";
 import BestSellers from "../components/BestSellers";
+import Footer from "../components/Footer";
 import f16Main from "../assets/f16_main1.jpg";
 import fuze from "../assets/fuze_arkaplansiz.png";
 
@@ -44,6 +45,9 @@ export default function Home() {
 
       {/* Çok Satanlar */}
       <BestSellers />
+
+      {/* Alt bilgi */}
+      <Footer />
     </div>
   );
 }
