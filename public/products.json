@@ -5,6 +5,13 @@
     "category": "Ölçek Model",
     "material": "Reçine · Elde boyalı",
     "description": "Gerçek F-16 hatlarını birebir yansıtan, koleksiyonluk detaylı ölçek model.",
+    "price": 1299.9,
+    "isNew": true,
+    "colors": [
+      { "name": "Antrasit", "hex": "#3a3f45" },
+      { "name": "Gümüş", "hex": "#c0c4c9" },
+      { "name": "Camo Yeşil", "hex": "#4a5d3a" }
+    ],
     "image": ""
   },
   {
@@ -13,6 +20,12 @@
     "category": "Replika",
     "material": "PLA+ · Modüler",
     "description": "Gösterge paneli ve kanopi detaylarıyla masaüstü kokpit replikası.",
+    "price": 2359.9,
+    "isNew": false,
+    "colors": [
+      { "name": "Antrasit", "hex": "#3a3f45" },
+      { "name": "Siyah", "hex": "#1a1a1a" }
+    ],
     "image": ""
   },
   {
@@ -21,6 +34,13 @@
     "category": "Masaüstü",
     "material": "PLA · Metalik kaplama",
     "description": "Metalik kaplamalı, stand üzerinde sergilenen şık masaüstü modeli.",
+    "price": 1899.9,
+    "isNew": true,
+    "colors": [
+      { "name": "Gümüş", "hex": "#c0c4c9" },
+      { "name": "Metalik Gri", "hex": "#8a9199" },
+      { "name": "Antrasit", "hex": "#3a3f45" }
+    ],
     "image": ""
   },
   {
@@ -29,6 +49,14 @@
     "category": "Aksesuar",
     "material": "PETG · Dayanıklı",
     "description": "Günlük kullanıma uygun, hafif ve dayanıklı mini F-16 anahtarlıkları.",
+    "price": 249.9,
+    "isNew": false,
+    "colors": [
+      { "name": "Siyah", "hex": "#1a1a1a" },
+      { "name": "Kırmızı", "hex": "#8c2f2f" },
+      { "name": "Lacivert", "hex": "#1e2a44" },
+      { "name": "Beyaz", "hex": "#f2f2f0" }
+    ],
     "image": ""
   },
   {
@@ -37,6 +65,13 @@
     "category": "Dekor",
     "material": "PLA · Çok renkli",
     "description": "Silüet ve rozet detaylarıyla duvara asılabilen dekoratif pano.",
+    "price": 899.9,
+    "isNew": false,
+    "colors": [
+      { "name": "Camo Yeşil", "hex": "#4a5d3a" },
+      { "name": "Lacivert", "hex": "#1e2a44" },
+      { "name": "Beyaz", "hex": "#f2f2f0" }
+    ],
     "image": ""
   },
   {
@@ -45,6 +80,15 @@
     "category": "Kişiye Özel",
     "material": "Reçine · Sipariş üzerine",
     "description": "Kendi filo numaran ve boya şemanla üretilen kişiye özel F-16 modeli.",
+    "price": 3499.9,
+    "isNew": true,
+    "colors": [
+      { "name": "Camo Yeşil", "hex": "#4a5d3a" },
+      { "name": "Antrasit", "hex": "#3a3f45" },
+      { "name": "Gümüş", "hex": "#c0c4c9" },
+      { "name": "Lacivert", "hex": "#1e2a44" },
+      { "name": "Kırmızı", "hex": "#8c2f2f" }
+    ],
     "image": ""
   }
 ]

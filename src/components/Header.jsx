@@ -1,5 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { Link, useLocation } from "react-router-dom";
+
+// motion + react-router Link — animasyonlu, SPA içi gezinen bağlantı
+const MotionLink = motion.create(Link);
 
 // Menü ikonları (harici kütüphane yok — inline SVG, currentColor ile renk alır)
 const icons = {
@@ -34,6 +38,12 @@ const icons = {
       <path d="M4 20a8 8 0 0 1 16 0" />
     </>
   ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 17h.01" />
+    </>
+  ),
 };
 
 function NavIcon({ name }) {
@@ -53,16 +63,25 @@ function NavIcon({ name }) {
   );
 }
 
-export default function Header() {
+export default function Header({ light = false }) {
+  // solid=true: açık zeminli iç sayfalarda Header kalıcı arka plan alır
+  // (aksi halde beyaz yazı beyaz zeminde okunmaz).
+  // `to` → SPA içi route (react-router Link); `href` → bölüm çapası (anchor).
+  // Çapa linkleri "/#..." ile başlar; başka sayfadan da ana sayfaya gidip kayar.
   const nav = [
-    { label: "Ana Sayfa", href: "#", icon: "home" },
-    { label: "Ürünler", href: "#urunler", icon: "cube" },
-    { label: "Hakkımızda", href: "#hakkimizda", icon: "info" },
-    { label: "İletişim", href: "#iletisim", icon: "mail" },
+    { label: "Ana Sayfa", to: "/", icon: "home" },
+    { label: "Ürünler", to: "/urunler", icon: "cube" },
+    { label: "Hakkımızda", href: "/#hakkimizda", icon: "info" },
+    { label: "İletişim", href: "/#iletisim", icon: "mail" },
+    { label: "SSS", to: "/sss", icon: "help" },
   ];
 
-  // Tıklanan öğe aktif olur (varsayılan: ilk öğe)
-  const [active, setActive] = useState(0);
+  const { pathname } = useLocation();
+  // Açılışta aktif öğe: mevcut route'a (to) uyan sekme; yoksa Ana Sayfa
+  const [active, setActive] = useState(() => {
+    const i = nav.findIndex((n) => n.to && n.to === pathname);
+    return i === -1 ? 0 : i;
+  });
 
   // Aşağı scroll'da gizlen, yukarı scroll'da görün
   const [hidden, setHidden] = useState(false);
@@ -89,13 +108,34 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Scroll'da header her yerde açık/beyaz olur ve yazılar koyulaşır (koyu
+  // transparan görünüm kaldırıldı). Koyu hero'lu sayfalarda yalnızca en
+  // üstteyken (transparan) yazılar beyaz kalır. light=true sayfalarda ise
+  // en üstte de yazılar koyu, altta ince açık gri çerçeve olur.
+  const onLight = light || scrolled;
+  const headerBg = scrolled
+    ? "bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm"
+    : light
+      ? "bg-transparent border-b border-slate-200"
+      : "bg-transparent";
+  const logoText = onLight ? "text-slate-900" : "text-white drop-shadow";
+  const logoBadge = onLight
+    ? "bg-slate-900/5 text-slate-900 ring-1 ring-slate-900/10"
+    : "bg-white/15 text-white ring-1 ring-white/25 backdrop-blur";
+  const navInactive = onLight
+    ? "text-slate-700 hover:bg-slate-900/5"
+    : "text-white/90 drop-shadow hover:bg-white/10";
+  // Aktif (tıklanan) sekme her zaman beyaz pill kalır — ana sayfadaki gibi.
+  const navActive = "bg-white text-slate-900 shadow-lg";
+  const iconBtn = onLight
+    ? "bg-slate-900/5 text-slate-900 ring-1 ring-slate-900/10 hover:bg-slate-900/10"
+    : "bg-white/15 text-white ring-1 ring-white/25 backdrop-blur hover:bg-white/25";
+
   return (
     <motion.header
       className={
         "fixed inset-x-0 top-0 z-20 font-franklin transition-colors duration-300 " +
-        (scrolled
-          ? "bg-slate-900/30 backdrop-blur-md ring-1 ring-white/10 shadow-lg"
-          : "bg-transparent")
+        headerBg
       }
       // Aşağı scroll'da yukarı kayarak gizlen, yukarı scroll'da geri gel
       animate={{ y: hidden ? "-100%" : "0%" }}
@@ -103,37 +143,45 @@ export default function Header() {
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between py-5 pl-6 pr-2 sm:pr-3">
         {/* Logo */}
-        <a href="#" className="flex items-center gap-2 text-xl font-bold tracking-wide text-white drop-shadow">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/15 backdrop-blur ring-1 ring-white/25">
+        <Link to="/" className={"flex items-center gap-2 text-xl font-bold tracking-wide " + logoText}>
+          <span className={"grid h-9 w-9 place-items-center rounded-lg " + logoBadge}>
             F16
           </span>
           <span>FORGE</span>
-        </a>
+        </Link>
 
         {/* Orta menü — tıklanan öğe beyaz pill olur */}
         <nav className="hidden items-center gap-2 md:flex">
           {nav.map((item, i) => {
             const isActive = active === i;
-            return (
-              <motion.a
-                key={item.label}
-                href={item.href}
-                onClick={() => setActive(i)}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                className={
-                  "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors " +
-                  (isActive
-                    ? "bg-white text-slate-900 shadow-lg"
-                    : "text-white/90 drop-shadow hover:bg-white/10")
-                }
-              >
+            const className =
+              "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors " +
+              (isActive ? navActive : navInactive);
+            const motionProps = {
+              onClick: () => setActive(i),
+              whileHover: { y: -2 },
+              whileTap: { scale: 0.95 },
+              transition: { type: "spring", stiffness: 400, damping: 22 },
+              className,
+            };
+            const inner = (
+              <>
                 {/* headerdaki beyaz alanın ordaki renk*/}
                 <span className={isActive ? "text-[#40826D]" : "text-current"}>
                   <NavIcon name={item.icon} />
                 </span>
                 {item.label}
+              </>
+            );
+
+            // Route bağlantısı (Link) mi, bölüm çapası (a) mı?
+            return item.to ? (
+              <MotionLink key={item.label} to={item.to} {...motionProps}>
+                {inner}
+              </MotionLink>
+            ) : (
+              <motion.a key={item.label} href={item.href} {...motionProps}>
+                {inner}
               </motion.a>
             );
           })}
@@ -144,7 +192,7 @@ export default function Header() {
           <motion.a
             href="#sepet"
             aria-label="Sepet"
-            className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-white/25"
+            className={"grid h-10 w-10 place-items-center rounded-full transition-colors " + iconBtn}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             transition={{ type: "spring", stiffness: 400, damping: 18 }}
@@ -154,7 +202,7 @@ export default function Header() {
           <motion.a
             href="#profil"
             aria-label="Profil"
-            className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-white/25"
+            className={"grid h-10 w-10 place-items-center rounded-full transition-colors " + iconBtn}
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             transition={{ type: "spring", stiffness: 400, damping: 18 }}
