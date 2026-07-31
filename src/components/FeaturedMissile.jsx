@@ -1,125 +1,141 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { fadeInLeft, fadeInRight, staggerContainer, viewport } from "../motion";
-import ProductCard from "./ui/ProductCard";
-import fuze from "../assets/fuze_arkaplansiz.png";
+import kalem1 from "../assets/pens/kalem1.png";
+import kalem2 from "../assets/pens/kalem2.png";
+import kalem3 from "../assets/pens/kalem3.png";
 
-// Füze kaplama seçenekleri — her biri aynı görseli CSS filtresiyle farklı
-// renge boyar. Müşteriye "renk seçimi" etkileşimini göstermek için.
-const KAPLAMALAR = [
-  {
-    name: "Asker Yeşili",
-    thumb: "#5f8575",
-    filter: "sepia(1) hue-rotate(75deg) saturate(1.5) brightness(0.95)",
-  },
-  {
-    name: "Silah Grisi",
-    thumb: "#6b7280",
-    filter: "grayscale(1) brightness(0.92) contrast(1.1)",
-  },
-  {
-    name: "Çöl Kumu",
-    thumb: "#c9a978",
-    filter: "sepia(0.75) hue-rotate(-12deg) saturate(1.25) brightness(1.08)",
-  },
+// Aynı ürünün üç farklı açısı. Sol görsel alanı yatayda üçe bölünür;
+// kullanıcı hangi bölgeye gelirse o açının görseli yumuşakça belirir.
+const ACILAR = [
+  { src: kalem1, alt: "Ürün — ön açı" },
+  { src: kalem2, alt: "Ürün — yan açı" },
+  { src: kalem3, alt: "Ürün — üst açı" },
 ];
 
-// Füze ürün bölümü — sol görsel, sağ açıklama.
-// Görünüre girince içerik yumuşak bir fade-in + kayma ile, sırayla belirir.
+// Öne çıkan ürün bölümü — sol görsel (3 açı hover ile değişir), sağ premium metin.
+// Not: Marka renkleri/ProductCard kaplama özelliği projede korunur; bu bölümde
+// bilinçli olarak kullanılmaz (sakin, doğal kozmetik estetiği).
 export default function FeaturedMissile() {
+  const [aktif, setAktif] = useState(0);
+
   return (
     <section
       id="fuze-urun"
-      className="scroll-mt-24 bg-linear-to-b from-cream via-white to-white font-franklin"
+      className="scroll-mt-24 bg-[#444446]"
     >
       <motion.div
-        className="grid md:grid-cols-2"
+        className="grid min-h-[480px] overflow-hidden md:grid-cols-2"
         variants={staggerContainer}
         initial="hidden"
         whileInView="show"
         viewport={viewport}
       >
-        {/* SOL — etkileşimli ürün kartı: kaplama seçici + hover animasyonu */}
+        {/* SOL — görsel: sütunu tamamen dolduran object-cover, 3 açı arası geçiş */}
         <motion.div
           variants={fadeInLeft}
-          className="relative flex min-h-[60vh] items-center justify-center overflow-hidden bg-linear-to-b from-cream via-white to-almond/50 p-10 md:min-h-[80vh] md:p-16"
+          className="relative min-h-[360px] overflow-hidden bg-[#2b2e2b] md:min-h-[480px]"
         >
-          <ProductCard
-            id="fuze-karti"
-            image={fuze}
-            colors={KAPLAMALAR}
-            className="w-full max-w-md md:max-w-lg"
-          />
+          {/* Üç görsel üst üste; aktif olan opacity ile öne çıkar (crossfade) */}
+          {ACILAR.map((aci, i) => (
+            <motion.img
+              key={i}
+              src={aci.src}
+              alt={aci.alt}
+              className="absolute inset-0 h-full w-full object-cover"
+              initial={false}
+              animate={{ opacity: aktif === i ? 1 : 0, scale: aktif === i ? 1 : 1.03 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              loading={i === 0 ? "eager" : "lazy"}
+              draggable={false}
+            />
+          ))}
+
+          {/* Üç görünmez hover bölgesi — soldan sağa ilgili açıyı tetikler */}
+          <div className="absolute inset-0 flex">
+            {ACILAR.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`${i + 1}. açıyı göster`}
+                onMouseEnter={() => setAktif(i)}
+                onFocus={() => setAktif(i)}
+                onClick={() => setAktif(i)}
+                className="h-full flex-1 cursor-pointer focus:outline-none"
+              />
+            ))}
+          </div>
+
+          {/* Açı göstergesi — alt ortada ince çizgiler */}
+          <div className="pointer-events-none absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
+            {ACILAR.map((_, i) => (
+              <span
+                key={i}
+                className={`h-0.5 rounded-full transition-all duration-500 ${
+                  aktif === i ? "w-8 bg-white" : "w-4 bg-white/30"
+                }`}
+              />
+            ))}
+          </div>
         </motion.div>
 
-        {/* SAĞ — krem metin paneli */}
+        {/* SAĞ — dikey + yatay ortalanmış, ortalı premium metin */}
         <motion.div
           variants={fadeInRight}
-          className="flex items-center bg-transparent px-8 py-16 md:px-16 md:py-24"
+          className="flex flex-col items-start justify-center text-left font-montserrat [padding:clamp(3rem,7vw,5rem)_clamp(2rem,6vw,5rem)]"
         >
-          <div className="max-w-md">
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-sage">
-              Öne Çıkan Ürün
-            </p>
-            <h2 className="text-4xl font-bold leading-tight text-slate-900 md:text-5xl">
-              AIM-120 Füze Modeli
-            </h2>
-            <p className="mt-5 text-base leading-relaxed text-slate-600">
-              F-16'nın hava-hava görev yüküne özel, yüksek hassasiyetli 3D baskı
-              füze modeli. Gerçek oranları ve yüzey detaylarını birebir yansıtan,
-              koleksiyon ve sergileme için üretilmiş özel bir parça.
-            </p>
+          <h2 className="max-w-[420px] font-franklin text-[clamp(1.75rem,3vw,2.75rem)] font-semibold leading-[1.2] text-[#f2efe9]">
+            Panel hatlarına kadar{" "}
+            <em className="font-playfair font-normal italic">birebir</em> ölçek
+          </h2>
 
-            {/* Özellik listesi — ürünü somutlaştırır */}
-            <ul className="mt-7 space-y-3">
-              {[
-                "Reçine baskı · 0.05 mm katman hassasiyeti",
-                "Birebir ölçekli hava-hava füze geometrisi",
-                "Elde boyanmış detaylar ve sergileme standı",
-              ].map((ozellik) => (
-                <li
-                  key={ozellik}
-                  className="flex items-start gap-3 text-sm text-slate-600"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="mt-0.5 h-5 w-5 shrink-0 text-sage"
-                    aria-hidden="true"
-                  >
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  {ozellik}
-                </li>
-              ))}
-            </ul>
-
-            {/* Ürünü Keşfet — şimdilik placeholder (bir yere gitmiyor) */}
-            <motion.button
-              type="button"
-              className="group mt-8 inline-flex items-center gap-2 rounded-full bg-sage px-6 py-3 text-sm font-semibold text-white ring-1 ring-black/5 transition-colors duration-300 hover:bg-sage-dark hover:shadow-lg hover:shadow-sage/30"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            >
-              Ürünü Keşfet
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                aria-hidden="true"
+          <ul className="mt-6 max-w-[400px] space-y-3">
+            {[
+              "Yüksek çözünürlüklü reçine baskı · 0.05 mm katman hassasiyeti",
+              "Elde zımparalanıp cilalanmış, pürüzsüz mat yüzey",
+              "Dengeli ağırlık dağılımı — uzun kullanımda bile yormaz",
+              "Her açıdan zarif hatlar, koleksiyonluk bir detay",
+            ].map((ozellik) => (
+              <li
+                key={ozellik}
+                className="flex items-start gap-3 text-[clamp(0.9rem,1vw,1rem)] leading-[1.6] text-[#c4c8c1]"
               >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </motion.button>
-          </div>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="mt-1 h-4 w-4 shrink-0 text-[#c8a96e]"
+                  aria-hidden="true"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                {ozellik}
+              </li>
+            ))}
+          </ul>
+
+          {/* CTA — altı çizili bağlantı + chevron; hover'da renk + gap büyür */}
+          <a
+            href="#"
+            className="group mt-8 inline-flex items-center gap-[0.4rem] text-sm text-[#f2efe9] underline decoration-1 underline-offset-4 transition-all duration-300 hover:gap-[0.65rem] hover:text-[#c8a96e]"
+          >
+            Ürünü incele
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </a>
         </motion.div>
       </motion.div>
     </section>

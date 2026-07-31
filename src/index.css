@@ -53,6 +53,11 @@
   /* Kullanım: font-axiforma */
   --font-axiforma: "Axiforma", ui-sans-serif, system-ui, sans-serif;
 
+  /* Öne çıkan ürün bölümü — premium tipografi (Google Fonts, index.html'de yüklenir).
+     Kullanım: font-playfair (serif başlık), font-montserrat (gövde). */
+  --font-playfair: "Playfair Display", ui-serif, Georgia, serif;
+  --font-montserrat: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+
   /* Yorum şeridi (marquee) — Kullanım: animate-marquee.
      Hız (--duration) ve boşluk (--gap) öğe üzerinde inline verilir. */
   --animate-marquee: marquee var(--duration, 40s) linear infinite;
