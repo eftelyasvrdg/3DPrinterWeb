@@ -103,30 +103,6 @@ export default function Home() {
             <span className="text-white/60">FIGHTING FALCON</span>
           </motion.h1>
 
-          {/* Birincil CTA — koleksiyona (ürünler bölümüne) yumuşak kaydırır */}
-          <motion.button
-            type="button"
-            variants={fadeInUp}
-            onClick={() => smoothScrollToId("urunler")}
-            className="group mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-slate-900 shadow-lg ring-1 ring-black/5 transition-colors duration-300 hover:bg-white/90"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          >
-            Koleksiyonu Keşfet
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </motion.button>
         </motion.div>
 
         {/* Aşağı kaydır göstergesi — alt ortada, hafifçe zıplar */}

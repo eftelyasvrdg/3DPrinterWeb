@@ -56,7 +56,7 @@ export default function ProductCard({
             {index === activeColor && (
               <motion.span
                 layoutId={`${id}-secili-halka`}
-                className="absolute -left-0.75 -top-0.75 size-5.5 rounded-full border-2 border-sage"
+                className="absolute -left-px -top-px size-5.5 rounded-full border-2 border-sage"
                 transition={springTransition}
               />
             )}
