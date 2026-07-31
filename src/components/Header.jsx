@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 
 // Menü ikonları (harici kütüphane yok — inline SVG, currentColor ile renk alır)
 const icons = {
@@ -18,6 +19,19 @@ const icons = {
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m3 7 9 6 9-6" />
+    </>
+  ),
+  shop: (
+    <>
+      <circle cx="9" cy="21" r="1" />
+      <circle cx="19" cy="21" r="1" />
+      <path d="M2 3h2l1.6 11.6a2 2 0 0 0 2 1.7h9.7a2 2 0 0 0 2-1.6L21 7H5" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20a8 8 0 0 1 16 0" />
     </>
   ),
 };
@@ -76,16 +90,18 @@ export default function Header() {
   }, []);
 
   return (
-    <header
+    <motion.header
       className={
-        "fixed inset-x-0 top-0 z-20 transition-all duration-300 " +
-        (hidden ? "-translate-y-full" : "translate-y-0") +
+        "fixed inset-x-0 top-0 z-20 font-franklin transition-colors duration-300 " +
         (scrolled
-          ? " bg-slate-900/30 backdrop-blur-md ring-1 ring-white/10 shadow-lg"
-          : " bg-transparent")
+          ? "bg-slate-900/30 backdrop-blur-md ring-1 ring-white/10 shadow-lg"
+          : "bg-transparent")
       }
+      // Aşağı scroll'da yukarı kayarak gizlen, yukarı scroll'da geri gel
+      animate={{ y: hidden ? "-100%" : "0%" }}
+      transition={{ type: "spring", stiffness: 400, damping: 40 }}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+      <div className="mx-auto flex max-w-7xl items-center justify-between py-5 pl-6 pr-2 sm:pr-3">
         {/* Logo */}
         <a href="#" className="flex items-center gap-2 text-xl font-bold tracking-wide text-white drop-shadow">
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/15 backdrop-blur ring-1 ring-white/25">
@@ -99,12 +115,15 @@ export default function Header() {
           {nav.map((item, i) => {
             const isActive = active === i;
             return (
-              <a
+              <motion.a
                 key={item.label}
                 href={item.href}
                 onClick={() => setActive(i)}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: "spring", stiffness: 400, damping: 22 }}
                 className={
-                  "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-all " +
+                  "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors " +
                   (isActive
                     ? "bg-white text-slate-900 shadow-lg"
                     : "text-white/90 drop-shadow hover:bg-white/10")
@@ -115,19 +134,35 @@ export default function Header() {
                   <NavIcon name={item.icon} />
                 </span>
                 {item.label}
-              </a>
+              </motion.a>
             );
           })}
         </nav>
 
-        {/* Sağ taraf */}
-        <a
-          href="#iletisim"
-          className="rounded-full bg-white/15 px-5 py-2 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-white/25"
-        >
-          Teklif Al
-        </a>
+        {/* Sağ taraf — sepet ve profil */}
+        <div className="flex items-center gap-2">
+          <motion.a
+            href="#sepet"
+            aria-label="Sepet"
+            className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-white/25"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            transition={{ type: "spring", stiffness: 400, damping: 18 }}
+          >
+            <NavIcon name="shop" />
+          </motion.a>
+          <motion.a
+            href="#profil"
+            aria-label="Profil"
+            className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur transition-colors hover:bg-white/25"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            transition={{ type: "spring", stiffness: 400, damping: 18 }}
+          >
+            <NavIcon name="user" />
+          </motion.a>
+        </div>
       </div>
-    </header>
+    </motion.header>
   );
 }

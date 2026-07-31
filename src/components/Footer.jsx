@@ -1,3 +1,6 @@
+import { motion } from "framer-motion";
+import { fadeInUp, staggerContainer, viewport } from "../motion";
+
 // Sosyal medya ikonları (harici kütüphane yok — inline SVG, currentColor ile renk alır)
 const socialIcons = {
   instagram: (
@@ -84,11 +87,17 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer id="iletisim" className="border-t border-slate-200/80 bg-white font-franklin text-slate-600">
-      <div className="mx-auto max-w-7xl px-6 py-14 sm:px-10 lg:px-14">
+    <footer id="iletisim" className="border-t border-slate-200/50 bg-white font-franklin text-slate-600">
+      <motion.div
+        className="mx-auto max-w-7xl px-6 py-14 sm:px-10 lg:px-14"
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="show"
+        viewport={viewport}
+      >
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Marka */}
-          <div className="lg:col-span-4">
+          <motion.div variants={fadeInUp} className="lg:col-span-4">
             <a href="#" className="inline-flex items-center gap-2 text-lg font-bold tracking-wide text-slate-900">
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-slate-200/60 text-sm font-semibold text-slate-700 ring-1 ring-slate-300/60 backdrop-blur">
                 F16
@@ -103,22 +112,25 @@ export default function Footer() {
             </p>
             <div className="mt-6 flex items-center gap-2.5">
               {socials.map((s) => (
-                <a
+                <motion.a
                   key={s.name}
                   href={s.href}
                   aria-label={s.label}
                   className="grid h-9 w-9 place-items-center rounded-lg bg-slate-50 text-slate-500 ring-1 ring-slate-200/80 transition-colors hover:bg-brand hover:text-white hover:ring-brand"
+                  whileHover={{ y: -3, scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 18 }}
                 >
                   <SocialIcon name={s.name} />
-                </a>
+                </motion.a>
               ))}
             </div>
-          </div>
+          </motion.div>
 
           {/* Bağlantı sütunları */}
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
             {columns.map((col) => (
-              <div key={col.title}>
+              <motion.div key={col.title} variants={fadeInUp}>
                 <h3 className="text-sm font-semibold text-slate-900">
                   {col.title}
                 </h3>
@@ -134,13 +146,16 @@ export default function Footer() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
 
         {/* Alt şerit */}
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-slate-200/80 pt-6 sm:flex-row sm:items-center">
+        <motion.div
+          variants={fadeInUp}
+          className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-slate-200/80 pt-6 sm:flex-row sm:items-center"
+        >
           <p className="text-sm text-slate-400">
             © {year} FORGE. Tüm hakları saklıdır.
           </p>
@@ -155,8 +170,8 @@ export default function Footer() {
               </a>
             ))}
           </nav>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </footer>
   );
 }

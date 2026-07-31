@@ -12,14 +12,46 @@
     url("/fonts/FranklinGothicLTPro-Medium.otf") format("opentype");
 }
 
+/* Axiforma — dosyalar public/fonts/ içine konur (Regular + Bold) */
+@font-face {
+  font-family: "Axiforma";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src:
+    url("/fonts/Axiforma-Regular.woff2") format("woff2"),
+    url("/fonts/Axiforma-Regular.woff") format("woff"),
+    url("/fonts/Axiforma-Regular.otf") format("opentype");
+}
+@font-face {
+  font-family: "Axiforma";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src:
+    url("/fonts/Axiforma-Bold.woff2") format("woff2"),
+    url("/fonts/Axiforma-Bold.woff") format("woff"),
+    url("/fonts/Axiforma-Bold.otf") format("opentype");
+}
+
 /* Marka renkleri — tek yerden yönetilir. Kullanım: bg-brand, text-brand, ring-brand */
 @theme {
   --color-brand: #40826d;
   --color-brand-light: #7fb3a0;
   --color-brand-dark: #2f6152;
 
+  /* Site paleti — Kullanım: bg-platinum, text-sage, bg-cream, bg-almond ... */
+  --color-platinum: #e5e4e2;
+  --color-sage: #5f8575;
+  --color-sage-dark: #4c6b5e;
+  --color-cream: #f5f5f5;
+  --color-almond: #eaddca;
+
   /* Kullanım: font-franklin */
   --font-franklin: "ITC Franklin Gothic LT Pro", ui-sans-serif, system-ui, sans-serif;
+
+  /* Kullanım: font-axiforma */
+  --font-axiforma: "Axiforma", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
