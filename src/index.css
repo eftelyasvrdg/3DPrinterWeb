@@ -52,6 +52,22 @@
 
   /* Kullanım: font-axiforma */
   --font-axiforma: "Axiforma", ui-sans-serif, system-ui, sans-serif;
+
+  /* Yorum şeridi (marquee) — Kullanım: animate-marquee.
+     Hız (--duration) ve boşluk (--gap) öğe üzerinde inline verilir. */
+  --animate-marquee: marquee var(--duration, 40s) linear infinite;
+}
+
+/* Sonsuz yatay kayan yorum şeridi. İki özdeş grup yan yana konur;
+   grup kendi genişliği + boşluk kadar sola kayınca ikinci grup yerini
+   alır ve döngü dikişsiz (seamless) görünür. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--gap, 1rem)));
+  }
 }
 
 html {

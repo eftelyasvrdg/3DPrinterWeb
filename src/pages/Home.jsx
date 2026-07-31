@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import Header from "../components/Header";
 import BestSellers from "../components/BestSellers";
 import FeaturedMissile from "../components/FeaturedMissile";
+import Testimonials from "../components/Testimonials";
 import Footer from "../components/Footer";
 import { fadeInUp, fadeInRight, staggerContainer } from "../motion";
 import f16Main from "../assets/f16_main1.jpg";
@@ -138,6 +139,9 @@ export default function Home() {
 
       {/* Füze ürün bölümü */}
       <FeaturedMissile />
+
+      {/* Müşteri yorumları — satın alma kararına yakın sosyal kanıt */}
+      <Testimonials />
 
       {/* Alt bilgi */}
       <Footer />

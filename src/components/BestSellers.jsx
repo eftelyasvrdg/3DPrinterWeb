@@ -35,16 +35,13 @@ export default function BestSellers() {
       <div className="mx-auto max-w-7xl px-6">
         {/* Başlık — görünüre girince belirir */}
         <motion.div
-          className="mb-10 flex items-end justify-between gap-6"
+          className="mb-4 flex items-end justify-between gap-6"
           variants={staggerContainerTight}
           initial="hidden"
           whileInView="show"
           viewport={viewport}
         >
           <motion.div variants={fadeInUp}>
-            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-brand">
-              Çok Satanlar
-            </p>
             <h2 className="text-4xl font-bold uppercase text-slate-900 md:text-5xl">
               Öne Çıkan Modeller
             </h2>
