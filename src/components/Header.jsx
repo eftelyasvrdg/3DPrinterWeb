@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import ProductsMegaMenu from "./ProductsMegaMenu";
+import { useCart } from "../context/CartContext";
 
 // motion + react-router Link — animasyonlu, SPA içi gezinen bağlantı
 const MotionLink = motion.create(Link);
@@ -55,12 +56,34 @@ export default function Header({ light = false }) {
     { label: "SSS", to: "/sss" },
   ];
 
-  const { pathname } = useLocation();
-  // Açılışta aktif öğe: mevcut route'a (to) uyan sekme; yoksa Ana Sayfa
-  const [active, setActive] = useState(() => {
-    const i = nav.findIndex((n) => n.to && n.to === pathname);
-    return i === -1 ? 0 : i;
-  });
+  const { pathname, hash } = useLocation();
+  const { count, toggleCart } = useCart();
+
+  // Bir route'un hangi nav sekmesine denk geldiğini bulur. Önce çapa
+  // linkleri (href, ör. "/#hakkimizda") tam adresle karşılaştırılır;
+  // sonra route'lar: "/" yalnızca tam eşleşince (yoksa her sayfa Ana
+  // Sayfa'ya eşleşirdi), diğerleri alt rotaları da kapsar (ör.
+  // /urunler/f16-scale-148 → Ürünler). Eşleşme yoksa -1 döner (Sepet/Hesap
+  // gibi nav'da olmayan sayfalarda hiçbir sekme yanlışlıkla seçili
+  // görünmesin diye).
+  const routeIndex = (path, currentHash) => {
+    if (currentHash) {
+      const i = nav.findIndex((n) => n.href === `${path}${currentHash}`);
+      if (i !== -1) return i;
+    }
+    return nav.findIndex((n) => {
+      if (!n.to) return false;
+      return n.to === "/" ? path === "/" : path === n.to || path.startsWith(n.to + "/");
+    });
+  };
+
+  const [active, setActive] = useState(() => routeIndex(pathname, hash));
+
+  // Route değişince aktif sekme yeniden hesaplanır — aksi halde ör.
+  // profile gidince "Ana Sayfa" pill'i seçili görünmeye devam ederdi.
+  useEffect(() => {
+    setActive(routeIndex(pathname, hash));
+  }, [pathname, hash]);
 
   // Mega menü (Ürünler) açık mı? mounted: ilk açılıştan sonra bileşen bağlı
   // kalsın ki ürün verisi her hover'da yeniden çekilmesin.
@@ -130,9 +153,15 @@ export default function Header({ light = false }) {
     : "text-white/90 drop-shadow hover:bg-white/10";
   // Aktif (tıklanan) sekme her zaman beyaz pill kalır — ana sayfadaki gibi.
   const navActive = "bg-white text-slate-900 shadow-lg";
-  const iconBtn = onLight
-    ? "bg-slate-900/5 text-slate-900 ring-1 ring-slate-900/10 hover:bg-slate-900/10"
-    : "bg-white/15 text-white ring-1 ring-white/25 backdrop-blur hover:bg-white/25";
+  // Sepet/profil butonları her zaman aynı, tek başına okunaklı stilde:
+  // koyu hero görselinin üstünde de, açık/beyaz zeminde de (ör. sağı beyaz
+  // panel olan giriş sayfası) aynı kontrastı korusun diye arka plana göre
+  // değişmez — dolgu beyaz, ikon koyu, ince gölge çeperi tanımlar.
+  const iconBtn =
+    "bg-white text-slate-900 shadow-sm ring-1 ring-slate-900/10 hover:bg-slate-50";
+  // O anki sayfaya karşılık gelen ikon (Sepet→/sepet, Profil→/hesap) koyu
+  // dolgulu görünür ki "buradasın" göstergesi olsun.
+  const iconBtnActive = "bg-slate-900 text-white shadow-sm ring-1 ring-slate-900/10";
 
   return (
     <motion.header
@@ -202,27 +231,42 @@ export default function Header({ light = false }) {
         </nav>
 
         {/* Sağ taraf — sepet ve profil (menü gizliyken de sağda kalsın diye ml-auto) */}
-        <div className="ml-auto flex items-center gap-2">
-          <motion.a
-            href="#sepet"
-            aria-label="Sepet"
-            className={"grid h-10 w-10 place-items-center rounded-full transition-colors " + iconBtn}
+        <div className="ml-auto mr-2 flex items-center gap-2 sm:mr-3">
+          <motion.button
+            type="button"
+            onClick={toggleCart}
+            aria-label={count > 0 ? `Sepet, ${count} ürün` : "Sepet"}
+            aria-current={pathname === "/sepet"}
+            className={
+              "relative grid h-10 w-10 place-items-center rounded-full transition-colors " +
+              (pathname === "/sepet" ? iconBtnActive : iconBtn)
+            }
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             transition={{ type: "spring", stiffness: 400, damping: 18 }}
           >
             <NavIcon name="shop" />
-          </motion.a>
-          <motion.a
-            href="#profil"
+            {/* Adet rozeti — sepette ürün varken görünür */}
+            {count > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+                {count > 99 ? "99+" : count}
+              </span>
+            )}
+          </motion.button>
+          <MotionLink
+            to="/hesap"
             aria-label="Profil"
-            className={"grid h-10 w-10 place-items-center rounded-full transition-colors " + iconBtn}
+            aria-current={pathname === "/hesap"}
+            className={
+              "grid h-10 w-10 place-items-center rounded-full transition-colors " +
+              (pathname === "/hesap" ? iconBtnActive : iconBtn)
+            }
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             transition={{ type: "spring", stiffness: 400, damping: 18 }}
           >
             <NavIcon name="user" />
-          </motion.a>
+          </MotionLink>
         </div>
       </div>
 

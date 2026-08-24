@@ -1,9 +1,13 @@
 import { useEffect } from "react";
 import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { CartProvider } from "./context/CartContext";
+import CartDrawer from "./components/CartDrawer";
 import Home from "./pages/Home";
 import ProductsPage from "./pages/Products";
 import ProductDetailPage from "./pages/ProductDetail";
+import CartPage from "./pages/Cart";
+import AccountPage from "./pages/Account";
 import FaqPage from "./pages/Faq";
 
 // Route değişince sayfayı en üste al (SPA gezinmede scroll korunmasın)
@@ -20,15 +24,21 @@ function App() {
   // animasyonları otomatik olarak devre dışı kalır (erişilebilirlik).
   return (
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/urunler" element={<ProductsPage />} />
-          <Route path="/urunler/:id" element={<ProductDetailPage />} />
-          <Route path="/sss" element={<FaqPage />} />
-        </Routes>
-      </BrowserRouter>
+      <CartProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/urunler" element={<ProductsPage />} />
+            <Route path="/urunler/:id" element={<ProductDetailPage />} />
+            <Route path="/sepet" element={<CartPage />} />
+            <Route path="/hesap" element={<AccountPage />} />
+            <Route path="/sss" element={<FaqPage />} />
+          </Routes>
+          {/* Sepet paneli her sayfanın üzerinde açılabilsin diye kök seviyede */}
+          <CartDrawer />
+        </BrowserRouter>
+      </CartProvider>
     </MotionConfig>
   );
 }

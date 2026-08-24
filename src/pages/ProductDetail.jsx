@@ -8,6 +8,7 @@ import { useProducts } from "../hooks/useProducts";
 import { getGallery } from "../data/productGallery";
 import { formatPrice } from "../utils/price";
 import { fadeInLeft, fadeInRight } from "../motion";
+import { useCart } from "../context/CartContext";
 
 const easeOut = [0.22, 1, 0.36, 1];
 
@@ -132,6 +133,7 @@ function Placeholder({ tint }) {
 export default function ProductDetailPage() {
   const { id } = useParams();
   const { products, loading, error } = useProducts();
+  const { addItem } = useCart();
 
   const product = useMemo(
     () => products.find((p) => p.id === id),
@@ -395,7 +397,14 @@ export default function ProductDetailPage() {
                   {/* Sepete ekle — yalnızca metin; tıklayınca kısa onay durumu */}
                   <motion.button
                     type="button"
-                    onClick={() => setEklendi(true)}
+                    onClick={() => {
+                      addItem(product, {
+                        qty: adet,
+                        color: colors[aktifRenk],
+                        image: gallery[gorselIndex] ?? gallery[0],
+                      });
+                      setEklendi(true);
+                    }}
                     whileTap={{ scale: 0.985 }}
                     className={
                       "flex h-12 flex-1 items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-300 " +
