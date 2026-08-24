@@ -1,26 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductFilterBar from "../components/ProductFilterBar";
 import ProductGridCard from "../components/ProductGridCard";
 import { useProducts } from "../hooks/useProducts";
-
-// Fiyat aralıkları — tekli seçim (min/max sınırları TL)
-const PRICE_RANGES = [
-  { id: "0-500", label: "0 – 500 TL", min: null, max: 500 },
-  { id: "500-1500", label: "500 – 1.500 TL", min: 500, max: 1500 },
-  { id: "1500-3000", label: "1.500 – 3.000 TL", min: 1500, max: 3000 },
-  { id: "3000+", label: "3.000 TL ve üzeri", min: 3000, max: null },
-];
-
-// Sıralama seçenekleri
-const SORT_OPTIONS = [
-  { id: "onerilen", label: "Önerilen" },
-  { id: "fiyat-artan", label: "Fiyat: Artan" },
-  { id: "fiyat-azalan", label: "Fiyat: Azalan" },
-  { id: "yeniler", label: "Yeniler önce" },
-];
+// Fiyat aralıkları ve sıralama seçenekleri — Header'daki mega menü de aynı
+// listeyi kullandığı için ortak dosyada duruyor.
+import { PRICE_RANGES, SORT_OPTIONS } from "../data/filters";
 
 const INITIAL_FILTERS = { cats: [], colors: [], priceId: null, sort: "onerilen" };
 
@@ -30,6 +18,22 @@ export default function ProductsPage() {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   // Görünüm yoğunluğu: "comfortable" (4'lü) veya "compact" (8'li)
   const [view, setView] = useState("comfortable");
+
+  // Header'daki mega menüden gelen linkler (?kategori=… &renk=… &fiyat=…
+  // &sirala=…) sayfaya açılırken filtrelere uygulanır.
+  const [searchParams] = useSearchParams();
+  useEffect(() => {
+    const kategori = searchParams.get("kategori");
+    const renk = searchParams.get("renk");
+    const fiyat = searchParams.get("fiyat");
+    const sirala = searchParams.get("sirala");
+    setFilters({
+      cats: kategori ? [kategori] : [],
+      colors: renk ? [renk] : [],
+      priceId: PRICE_RANGES.some((r) => r.id === fiyat) ? fiyat : null,
+      sort: SORT_OPTIONS.some((s) => s.id === sirala) ? sirala : "onerilen",
+    });
+  }, [searchParams]);
 
   // Filtre seçenekleri veriden türetilir (backend değişse de otomatik güncel)
   const categories = useMemo(

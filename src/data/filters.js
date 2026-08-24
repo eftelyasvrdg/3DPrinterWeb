@@ -1,0 +1,19 @@
+// Ürün filtrelerinin ortak tanımları.
+// Hem Ürünler sayfası hem de Header'daki mega menü aynı listeyi kullanır ki
+// menüden gelen linkler (?fiyat=500-1500) sayfadaki filtreyle birebir eşleşsin.
+
+// Fiyat aralıkları — tekli seçim (min/max sınırları TL)
+export const PRICE_RANGES = [
+  { id: "0-500", label: "0 – 500 TL", min: null, max: 500 },
+  { id: "500-1500", label: "500 – 1.500 TL", min: 500, max: 1500 },
+  { id: "1500-3000", label: "1.500 – 3.000 TL", min: 1500, max: 3000 },
+  { id: "3000+", label: "3.000 TL ve üzeri", min: 3000, max: null },
+];
+
+// Sıralama seçenekleri
+export const SORT_OPTIONS = [
+  { id: "onerilen", label: "Önerilen" },
+  { id: "fiyat-artan", label: "Fiyat: Artan" },
+  { id: "fiyat-azalan", label: "Fiyat: Azalan" },
+  { id: "yeniler", label: "Yeniler önce" },
+];

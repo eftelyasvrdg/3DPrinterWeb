@@ -1,7 +1,11 @@
 import { useRef } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { useProducts } from "../hooks/useProducts";
 import { fadeInUp, staggerContainerTight, viewport } from "../motion";
+import { getGallery } from "../data/productGallery";
+import { formatPrice } from "../utils/price";
+import HoverScrubImage from "./HoverScrubImage";
 
 // Çok Satanlar — görsel + ürün bilgisi taşıyan, yana kaydırılabilen kartlar.
 export default function BestSellers() {
@@ -118,51 +122,92 @@ export default function BestSellers() {
               whileInView="show"
               viewport={viewport}
             >
-              {products.map((product) => (
-                <motion.article
-                  key={product.id}
-                  variants={fadeInUp}
-                  whileHover={{ y: -6, scale: 1.03 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                  className="group relative aspect-3/4 w-60 flex-none cursor-pointer snap-start overflow-hidden rounded-2xl bg-linear-to-br from-slate-100 to-slate-200 ring-1 ring-slate-200 transition-shadow duration-300 hover:shadow-xl hover:shadow-slate-900/5 hover:ring-slate-300 sm:w-72 lg:w-80"
-                >
-                  {/* Kategori rozeti — transparan */}
-                  <span className="absolute left-3 top-3 z-10 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white ring-1 ring-white/30 backdrop-blur">
-                    {product.category}
-                  </span>
+              {products.map((product) => {
+                // Renk noktalarında en fazla 3 tanesini göster, kalanı "+N renk" olarak yaz
+                const colors = product.colors ?? [];
+                const shown = colors.slice(0, 3);
+                const rest = colors.length - shown.length;
+                const tint = colors[0]?.hex ?? "#40826d";
+                // Ürünün tüm galerisi — fareyle sağa doğru gidildikçe görsel değişir
+                const gallery = getGallery(product);
 
-                  {product.image ? (
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                  ) : (
-                    // Görsel yoksa temalı placeholder (uçak silüeti)
-                    <div className="grid h-full w-full place-items-center">
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-16 w-16 text-slate-300"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 2 13 9l8 4-8-1-1 8-1-8-8 1 8-4 1-7Z" />
-                      </svg>
-                    </div>
-                  )}
+                return (
+                  <motion.div
+                    key={product.id}
+                    variants={fadeInUp}
+                    whileHover={{ y: -6 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                    className="w-60 flex-none snap-start sm:w-72 lg:w-80"
+                  >
+                    {/* Ürünler sayfasındaki kart düzeniyle aynı: keskin köşe,
+                        portre görsel + altta ad/fiyat/renk (bkz. ProductGridCard) */}
+                    <Link to={`/urunler/${product.id}`} className="group block">
+                      <article>
+                        <div className="relative aspect-2/3 overflow-hidden bg-platinum">
+                          {gallery.length > 0 ? (
+                            <HoverScrubImage
+                              images={gallery}
+                              alt={product.name}
+                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                            />
+                          ) : (
+                            // Görsel yoksa ilk renge göre tonlanmış silüet
+                            <div
+                              className="grid h-full w-full place-items-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                              style={{
+                                background: `linear-gradient(135deg, ${tint}1f, ${tint}08)`,
+                              }}
+                            >
+                              <svg
+                                viewBox="0 0 24 24"
+                                className="h-16 w-16 opacity-30"
+                                style={{ color: tint }}
+                                fill="currentColor"
+                                aria-hidden="true"
+                              >
+                                <path d="M12 2 13 9l8 4-8-1-1 8-1-8-8 1 8-4 1-7Z" />
+                              </svg>
+                            </div>
+                          )}
 
-                  {/* Alt karartma + transparan yazı — görselin üstünde */}
-                  <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 via-black/25 to-transparent p-5 pt-14">
-                    <h3 className="font-semibold leading-snug text-white drop-shadow-sm">
-                      {product.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-white/70">
-                      {product.material}
-                    </p>
-                  </div>
-                </motion.article>
-              ))}
+                          {product.isNew && (
+                            <span className="absolute left-3 top-3 rounded-md border border-slate-300 bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-700 backdrop-blur">
+                              Yeni
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="mt-3 px-0.5">
+                          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-800 transition-colors group-hover:text-brand">
+                            {product.name}
+                          </h3>
+                          <p className="mt-1 text-sm text-slate-600">
+                            {formatPrice(product.price)}
+                          </p>
+
+                          {colors.length > 0 && (
+                            <div className="mt-2.5 flex items-center gap-1.5">
+                              {shown.map((c) => (
+                                <span
+                                  key={c.name}
+                                  title={c.name}
+                                  className="size-4 rounded-full ring-1 ring-black/10"
+                                  style={{ backgroundColor: c.hex }}
+                                />
+                              ))}
+                              {rest > 0 && (
+                                <span className="ml-1 text-xs text-slate-400">
+                                  +{rest} renk
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    </Link>
+                  </motion.div>
+                );
+              })}
             </motion.div>
           </div>
         )}

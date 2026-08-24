@@ -3,6 +3,7 @@ import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
 import ProductsPage from "./pages/Products";
+import ProductDetailPage from "./pages/ProductDetail";
 import FaqPage from "./pages/Faq";
 
 // Route değişince sayfayı en üste al (SPA gezinmede scroll korunmasın)
@@ -24,6 +25,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/urunler" element={<ProductsPage />} />
+          <Route path="/urunler/:id" element={<ProductDetailPage />} />
           <Route path="/sss" element={<FaqPage />} />
         </Routes>
       </BrowserRouter>

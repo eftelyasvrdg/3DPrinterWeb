@@ -1,30 +1,15 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
+import ProductsMegaMenu from "./ProductsMegaMenu";
 
 // motion + react-router Link — animasyonlu, SPA içi gezinen bağlantı
 const MotionLink = motion.create(Link);
 
-// Menü ikonları (harici kütüphane yok — inline SVG, currentColor ile renk alır)
+// İkonlar (harici kütüphane yok — inline SVG, currentColor ile renk alır).
+// Menü öğelerinin (Ana Sayfa, Ürünler, …) artık ikonu yok, sade metin;
+// sağdaki sepet/profil ikonları kalıyor.
 const icons = {
-  home: (
-    <path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5" />
-  ),
-  cube: (
-    <path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Zm0 0v18M3 7.5l9 4.5 9-4.5" />
-  ),
-  info: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5M12 8h.01" />
-    </>
-  ),
-  mail: (
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m3 7 9 6 9-6" />
-    </>
-  ),
   shop: (
     <>
       <circle cx="9" cy="21" r="1" />
@@ -36,12 +21,6 @@ const icons = {
     <>
       <circle cx="12" cy="8" r="4" />
       <path d="M4 20a8 8 0 0 1 16 0" />
-    </>
-  ),
-  help: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7M12 17h.01" />
     </>
   ),
 };
@@ -69,11 +48,11 @@ export default function Header({ light = false }) {
   // `to` → SPA içi route (react-router Link); `href` → bölüm çapası (anchor).
   // Çapa linkleri "/#..." ile başlar; başka sayfadan da ana sayfaya gidip kayar.
   const nav = [
-    { label: "Ana Sayfa", to: "/", icon: "home" },
-    { label: "Ürünler", to: "/urunler", icon: "cube" },
-    { label: "Hakkımızda", href: "/#hakkimizda", icon: "info" },
-    { label: "İletişim", href: "/#iletisim", icon: "mail" },
-    { label: "SSS", to: "/sss", icon: "help" },
+    { label: "Ana Sayfa", to: "/" },
+    // mega: true → üzerine gelince geniş ürün menüsü açılır
+    { label: "Ürünler", to: "/urunler", mega: true },
+    { label: "Hakkımızda", href: "/#hakkimizda" },
+    { label: "SSS", to: "/sss" },
   ];
 
   const { pathname } = useLocation();
@@ -82,6 +61,26 @@ export default function Header({ light = false }) {
     const i = nav.findIndex((n) => n.to && n.to === pathname);
     return i === -1 ? 0 : i;
   });
+
+  // Mega menü (Ürünler) açık mı? mounted: ilk açılıştan sonra bileşen bağlı
+  // kalsın ki ürün verisi her hover'da yeniden çekilmesin.
+  const [megaOpen, setMegaOpen] = useState(false);
+  const [megaMounted, setMegaMounted] = useState(false);
+
+  // Sayfa değişince menü kapansın
+  useEffect(() => {
+    setMegaOpen(false);
+  }, [pathname]);
+
+  // Esc ile kapat
+  useEffect(() => {
+    if (!megaOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setMegaOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [megaOpen]);
 
   // Aşağı scroll'da gizlen, yukarı scroll'da görün
   const [hidden, setHidden] = useState(false);
@@ -97,6 +96,7 @@ export default function Header({ light = false }) {
         setHidden(false);
       } else if (currentY > lastScrollY.current) {
         setHidden(true); // aşağı scroll → gizle
+        setMegaOpen(false); // header kaybolurken mega menü açık kalmasın
       } else {
         setHidden(false); // yukarı scroll → göster
       }
@@ -112,12 +112,15 @@ export default function Header({ light = false }) {
   // transparan görünüm kaldırıldı). Koyu hero'lu sayfalarda yalnızca en
   // üstteyken (transparan) yazılar beyaz kalır. light=true sayfalarda ise
   // en üstte de yazılar koyu, altta ince açık gri çerçeve olur.
-  const onLight = light || scrolled;
-  const headerBg = scrolled
-    ? "bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm"
-    : light
-      ? "bg-transparent border-b border-slate-200"
-      : "bg-transparent";
+  // Mega menü açıkken header beyaz panelin devamı gibi görünsün.
+  const onLight = light || scrolled || megaOpen;
+  const headerBg = megaOpen
+    ? "bg-white"
+    : scrolled
+      ? "bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm"
+      : light
+        ? "bg-transparent border-b border-slate-200"
+        : "bg-transparent";
   const logoText = onLight ? "text-slate-900" : "text-white drop-shadow";
   const logoBadge = onLight
     ? "bg-slate-900/5 text-slate-900 ring-1 ring-slate-900/10"
@@ -140,55 +143,66 @@ export default function Header({ light = false }) {
       // Aşağı scroll'da yukarı kayarak gizlen, yukarı scroll'da geri gel
       animate={{ y: hidden ? "-100%" : "0%" }}
       transition={{ type: "spring", stiffness: 400, damping: 40 }}
+      // Fare header + açılan panel alanından çıkınca mega menü kapanır
+      onMouseLeave={() => setMegaOpen(false)}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between py-5 pl-6 pr-2 sm:pr-3">
-        {/* Logo */}
-        <Link to="/" className={"flex items-center gap-2 text-xl font-bold tracking-wide " + logoText}>
+      {/* Tam genişlik: menü en solda, logo ekranın tam ortasında, ikonlar en sağda */}
+      <div className="relative flex w-full items-center justify-between py-5 pl-2 pr-2 sm:pl-3 sm:pr-3">
+        {/* Logo — absolute ile başlıkta tam ortada durur (sol menü / sağ
+            ikonlar farklı genişlikte olduğu için akışta ortalanamıyor) */}
+        <Link
+          to="/"
+          className={
+            "absolute left-1/2 -translate-x-1/2 flex items-center gap-2 text-xl font-bold tracking-wide " +
+            logoText
+          }
+        >
           <span className={"grid h-9 w-9 place-items-center rounded-lg " + logoBadge}>
             F16
           </span>
           <span>FORGE</span>
         </Link>
 
-        {/* Orta menü — tıklanan öğe beyaz pill olur */}
-        <nav className="hidden items-center gap-2 md:flex">
+        {/* Sol menü — tıklanan öğe beyaz pill olur */}
+        <nav className="hidden items-center gap-1.5 md:flex">
           {nav.map((item, i) => {
             const isActive = active === i;
             const className =
-              "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors " +
+              "rounded-full px-4 py-2 text-sm font-semibold transition-colors " +
               (isActive ? navActive : navInactive);
             const motionProps = {
               onClick: () => setActive(i),
+              // Ürünler'e gelince mega menü açılır, diğer sekmelerde kapanır
+              onMouseEnter: () => {
+                if (item.mega) setMegaMounted(true);
+                setMegaOpen(Boolean(item.mega));
+              },
+              onFocus: () => {
+                if (item.mega) setMegaMounted(true);
+                setMegaOpen(Boolean(item.mega));
+              },
+              "aria-expanded": item.mega ? megaOpen : undefined,
               whileHover: { y: -2 },
               whileTap: { scale: 0.95 },
               transition: { type: "spring", stiffness: 400, damping: 22 },
               className,
             };
-            const inner = (
-              <>
-                {/* headerdaki beyaz alanın ordaki renk*/}
-                <span className={isActive ? "text-[#40826D]" : "text-current"}>
-                  <NavIcon name={item.icon} />
-                </span>
-                {item.label}
-              </>
-            );
 
             // Route bağlantısı (Link) mi, bölüm çapası (a) mı?
             return item.to ? (
               <MotionLink key={item.label} to={item.to} {...motionProps}>
-                {inner}
+                {item.label}
               </MotionLink>
             ) : (
               <motion.a key={item.label} href={item.href} {...motionProps}>
-                {inner}
+                {item.label}
               </motion.a>
             );
           })}
         </nav>
 
-        {/* Sağ taraf — sepet ve profil */}
-        <div className="flex items-center gap-2">
+        {/* Sağ taraf — sepet ve profil (menü gizliyken de sağda kalsın diye ml-auto) */}
+        <div className="ml-auto flex items-center gap-2">
           <motion.a
             href="#sepet"
             aria-label="Sepet"
@@ -211,6 +225,14 @@ export default function Header({ light = false }) {
           </motion.a>
         </div>
       </div>
+
+      {/* Ürünler mega menüsü — header'ın hemen altında, tam genişlikte açılır */}
+      {megaMounted && (
+        <ProductsMegaMenu
+          open={megaOpen}
+          onNavigate={() => setMegaOpen(false)}
+        />
+      )}
     </motion.header>
   );
 }
