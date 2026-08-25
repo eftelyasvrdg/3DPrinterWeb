@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import Header from "../components/Header";
+import Categories from "../components/Categories";
 import BestSellers from "../components/BestSellers";
 import FeaturedMissile from "../components/FeaturedMissile";
 import Testimonials from "../components/Testimonials";
@@ -67,7 +68,7 @@ export default function Home() {
           onClick={() => smoothScrollToId("fuze-urun")}
           aria-label="Füze ürününü keşfet"
           title="Füze ürününü keşfet"
-          className="absolute right-6 top-24 z-10 cursor-pointer md:right-12"
+          className="absolute right-6 top-24 z-10 hidden cursor-pointer md:right-12"
           variants={fadeInRight}
           initial="hidden"
           animate="show"
@@ -133,6 +134,9 @@ export default function Home() {
           </svg>
         </motion.button>
       </section>
+
+      {/* Kategoriler — hero'nun hemen altında, kenardan kenara 4'lü galeri */}
+      <Categories />
 
       {/* Çok Satanlar */}
       <BestSellers />
