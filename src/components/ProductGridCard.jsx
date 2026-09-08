@@ -1,12 +1,13 @@
 // Ürünler sayfası kartı — referans (Oysho/lululemon tarzı) temiz foto-kart:
 //   • Üstte tam kaplayan görsel (yoksa temalı, ilk renge göre tonlanmış silüet)
-//   • Sol üstte "YENİ" rozeti (isNew)
+//   • Sol üstte "YENİ" rozeti (isNew), sağ üstte indirim oranı rozeti
 //   • Altta: ürün adı (majüskül), fiyat ve renk noktaları
 // Kartın tamamı ürün detay sayfasına (/urunler/:id) götüren bir bağlantıdır.
 // Ana sayfadaki koyu temalı ProductCard'dan ayrıdır; bu daha sade/açık zeminlidir.
 import { Link } from "react-router-dom";
 import { getGallery } from "../data/productGallery";
 import { formatPrice } from "../utils/price";
+import { isDiscounted, discountPercent } from "../utils/discount";
 import HoverScrubImage from "./HoverScrubImage";
 
 export default function ProductGridCard({ product }) {
@@ -18,6 +19,8 @@ export default function ProductGridCard({ product }) {
   const tint = colors[0]?.hex ?? "#40826d";
   // Ürünün tüm galerisi — fareyle sağa doğru gidildikçe görsel değişir
   const gallery = getGallery(product);
+  // İndirim: fiyatın yanında eski fiyat üzeri çizili, görselde oran rozeti
+  const indirimli = isDiscounted(product);
 
   return (
     <Link to={`/urunler/${product.id}`} className="group block">
@@ -56,14 +59,30 @@ export default function ProductGridCard({ product }) {
               Yeni
             </span>
           )}
+
+          {/* İndirim rozeti — koyu dolgu, sağ üstte */}
+          {indirimli && (
+            <span className="absolute right-3 top-3 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+              %{discountPercent(product)}
+            </span>
+          )}
         </div>
 
         {/* İçerik */}
         <div className="mt-3 px-0.5">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-800 transition-colors group-hover:text-brand">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-800">
             {product.name}
           </h3>
-          <p className="mt-1 text-sm text-slate-600">{formatPrice(product.price)}</p>
+          <p className="mt-1 flex items-baseline gap-2 text-sm">
+            <span className={indirimli ? "font-semibold text-slate-900" : "text-slate-600"}>
+              {formatPrice(product.price)}
+            </span>
+            {indirimli && (
+              <span className="text-xs text-slate-400 line-through">
+                {formatPrice(product.oldPrice)}
+              </span>
+            )}
+          </p>
 
           {/* Renk noktaları */}
           {colors.length > 0 && (

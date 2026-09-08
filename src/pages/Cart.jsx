@@ -5,6 +5,8 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useCart } from "../context/CartContext";
 import { formatPrice } from "../utils/price";
+import { kargoDurumu } from "../utils/shipping";
+import ShippingMeter from "../components/ShippingMeter";
 import { fadeInUp } from "../motion";
 
 // Sepet sayfası — solda satır satır ürünler, sağda sabit kalan (sticky) özet.
@@ -207,9 +209,16 @@ export default function CartPage() {
                     </div>
                     <div className="flex items-baseline justify-between text-slate-600">
                       <span>Kargo</span>
-                      <span className="text-slate-900">Ödeme adımında hesaplanır</span>
+                      <span className="text-slate-900">
+                        {kargoDurumu(subtotal).ucretsiz
+                          ? "Ücretsiz"
+                          : "Ödeme adımında hesaplanır"}
+                      </span>
                     </div>
                   </div>
+
+                  {/* Ücretsiz kargo barajı — kalan tutar / doluluk */}
+                  <ShippingMeter subtotal={subtotal} className="mt-5" />
 
                   <div className="mt-5 flex items-baseline justify-between border-t border-slate-200 pt-5">
                     <span className="text-sm font-semibold text-slate-900">Toplam</span>

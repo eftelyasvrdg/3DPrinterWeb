@@ -52,21 +52,17 @@ export default function Testimonials() {
     >
       {/* Başlık — görünüre girince aşağıdan belirir (BestSellers ile aynı ritim) */}
       <motion.div
-        className="mx-auto mb-6 flex max-w-3xl flex-col items-center gap-4 px-6 text-center"
+        className="mx-auto mb-6 flex flex-col items-center gap-4 px-6 text-center"
         variants={staggerContainerTight}
         initial="hidden"
         whileInView="show"
         viewport={viewport}
       >
-        <motion.h2
-          variants={fadeInUp}
-          className="box-decoration-clone bg-[#D3D3D3] px-3 py-1 text-4xl font-bold text-slate-900 md:text-5xl"
-        >
-          Uzmanların Tercih Ettiği Kalite
-        </motion.h2>
         <motion.p
           variants={fadeInUp}
-          className="max-w-xl text-slate-500"
+          // Tek satır: sm ve üstünde satır kırılmaz; dar ekranlarda taşmasın
+          // diye yalnızca mobilde sarmasına izin verilir.
+          className="text-black sm:whitespace-nowrap"
         >
           Havacılık tutkunlarından mühendislere; yüzlerce baskının ardından
           gelen gerçek deneyimler.

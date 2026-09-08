@@ -10,10 +10,15 @@ export const PRICE_RANGES = [
   { id: "3000+", label: "3.000 TL ve üzeri", min: 3000, max: null },
 ];
 
+// Header'daki "İndirim" sekmesi ve Ürünler sayfası bu sorgu anahtarını
+// paylaşır: /urunler?indirim=1 → "İndirimli" filtresi açık gelir.
+export const INDIRIM_PARAM = "indirim";
+
 // Sıralama seçenekleri
 export const SORT_OPTIONS = [
   { id: "onerilen", label: "Önerilen" },
   { id: "fiyat-artan", label: "Fiyat: Artan" },
   { id: "fiyat-azalan", label: "Fiyat: Azalan" },
   { id: "yeniler", label: "Yeniler önce" },
+  { id: "indirim", label: "İndirim oranı" },
 ];

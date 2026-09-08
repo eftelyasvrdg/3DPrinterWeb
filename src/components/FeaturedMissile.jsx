@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { fadeInLeft, viewport } from "../motion";
 import kalem1 from "../assets/pens/kalem1.png";
 import kalem2 from "../assets/pens/kalem2.png";
@@ -7,6 +8,9 @@ import kalem3 from "../assets/pens/kalem3.png";
 
 // Aynı ürünün üç farklı açısı. Görsel alanı yatayda üçe bölünür;
 // kullanıcı hangi bölgeye gelirse o açının görseli yumuşakça belirir.
+// Bu galerinin ait olduğu ürünün detay sayfası
+const URUN_URL = "/urunler/f16-scale-148";
+
 const ACILAR = [
   { src: kalem1, alt: "Ürün — ön açı" },
   { src: kalem2, alt: "Ürün — yan açı" },
@@ -28,7 +32,11 @@ export default function FeaturedMissile() {
         initial="hidden"
         whileInView="show"
         viewport={viewport}
-        className="relative min-h-[480px] overflow-hidden bg-[#2b2e2b] md:min-h-[600px]"
+        // Ekranı header hariç baştan sona kaplasın: 100svh eksi header
+        // yüksekliği (~112px = 32px duyuru şeridi + py-5 × 2 + 40px ikon
+        // satırı). svh sayesinde mobilde tarayıcı çubuğu açıkken de taşma
+        // olmaz; çok kısa ekranlarda 480px taban korunur.
+        className="relative h-[calc(100svh-112px)] min-h-120 overflow-hidden bg-[#2b2e2b]"
       >
         {/* Üç görsel üst üste; aktif olan opacity ile öne çıkar (crossfade) */}
         {ACILAR.map((aci, i) => (
@@ -45,20 +53,31 @@ export default function FeaturedMissile() {
           />
         ))}
 
-        {/* Üç görünmez hover bölgesi — soldan sağa ilgili açıyı tetikler */}
+        {/* Üç görünmez bölge — üzerine gelince ilgili açıyı gösterir,
+            tıklanınca ürün detayına gider (görselin tamamı tıklanabilir) */}
         <div className="absolute inset-0 flex">
           {ACILAR.map((_, i) => (
-            <button
+            <Link
               key={i}
-              type="button"
-              aria-label={`${i + 1}. açıyı göster`}
+              to={URUN_URL}
+              aria-label={`Ürünü keşfet — ${i + 1}. açı`}
               onMouseEnter={() => setAktif(i)}
               onFocus={() => setAktif(i)}
-              onClick={() => setAktif(i)}
               className="h-full flex-1 cursor-pointer focus:outline-none"
             />
           ))}
         </div>
+
+        {/* Üst ortada sade metin bağlantı — ürün detayına gider.
+            Hover bölgelerinin üstünde kalsın diye z-10. */}
+        <Link
+          to={URUN_URL}
+          className="group absolute left-1/2 top-8 z-10 -translate-x-1/2 text-sm font-semibold uppercase tracking-[0.2em] text-white/90 drop-shadow transition-colors hover:text-white"
+        >
+          Ürünü keşfet
+          {/* Altta hep duran ince çizgi — hover'da tam opak olur */}
+          <span className="mt-1.5 block h-px w-full bg-white/70 transition-colors duration-300 group-hover:bg-white" />
+        </Link>
 
         {/* Açı göstergesi — alt ortada ince çizgiler */}
         <div className="pointer-events-none absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">

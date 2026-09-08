@@ -9,8 +9,13 @@ import kalem1 from "../assets/pens/kalem1.png";
 import kalem2 from "../assets/pens/kalem2.png";
 import kalem3 from "../assets/pens/kalem3.png";
 
+// Detay sayfası galerisinde gösterilecek en az kare sayısı — gerçek görsel
+// yetmezse kalanlar yer tutucuyla tamamlanır (bkz. ProductDetail).
+export const MIN_DETAY_GORSEL = 3;
+
 const GALLERIES = {
   // Deneme: ilk ürün pens görselleriyle üç açıdan gösterilir
+  // (hover'da soldan sağa görseller arasında geçiş)
   "f16-scale-148": [kalem1, kalem2, kalem3],
 };
 

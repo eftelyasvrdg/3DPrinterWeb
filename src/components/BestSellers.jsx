@@ -2,14 +2,17 @@ import { useRef } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useProducts } from "../hooks/useProducts";
+import { useCart } from "../context/CartContext";
 import { fadeInUp, staggerContainerTight, viewport } from "../motion";
 import { getGallery } from "../data/productGallery";
 import { formatPrice } from "../utils/price";
+import { isDiscounted, discountPercent } from "../utils/discount";
 import HoverScrubImage from "./HoverScrubImage";
 
 // Çok Satanlar — görsel + ürün bilgisi taşıyan, yana kaydırılabilen kartlar.
 export default function BestSellers() {
   const { products, loading, error } = useProducts();
+  const { addItem } = useCart();
 
   // Şeridin referansı — ok butonları bununla yatay kaydırır
   const stripRef = useRef(null);
@@ -119,8 +122,6 @@ export default function BestSellers() {
                   <motion.div
                     key={product.id}
                     variants={fadeInUp}
-                    whileHover={{ y: -6 }}
-                    transition={{ type: "spring", stiffness: 260, damping: 20 }}
                     className="w-60 flex-none snap-start sm:w-72 lg:w-80"
                   >
                     {/* Ürünler sayfasındaki kart düzeniyle aynı: keskin köşe,
@@ -132,12 +133,12 @@ export default function BestSellers() {
                             <HoverScrubImage
                               images={gallery}
                               alt={product.name}
-                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                              className="h-full w-full object-cover"
                             />
                           ) : (
                             // Görsel yoksa ilk renge göre tonlanmış silüet
                             <div
-                              className="grid h-full w-full place-items-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                              className="grid h-full w-full place-items-center"
                               style={{
                                 background: `linear-gradient(135deg, ${tint}1f, ${tint}08)`,
                               }}
@@ -159,14 +160,50 @@ export default function BestSellers() {
                               Yeni
                             </span>
                           )}
+
+                          {isDiscounted(product) && (
+                            <span className="absolute right-3 top-3 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+                              %{discountPercent(product)}
+                            </span>
+                          )}
+
+                          {/* Görselin üstünde beliren sepete ekle — kart Link
+                              içinde olduğu için tıklama gezinmeyi tetiklemesin
+                              diye preventDefault ile durduruluyor. */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              addItem(product, {
+                                color: colors[0],
+                                image: gallery[0],
+                              });
+                            }}
+                            className="absolute inset-x-0 bottom-0 cursor-pointer bg-white py-3 text-xs font-semibold uppercase tracking-[0.15em] text-black opacity-0 transition-opacity duration-300 pointer-events-none focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+                          >
+                            Sepete Ekle
+                          </button>
                         </div>
 
                         <div className="mt-3 px-0.5">
-                          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-800 transition-colors group-hover:text-brand">
+                          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-800">
                             {product.name}
                           </h3>
-                          <p className="mt-1 text-sm text-slate-600">
-                            {formatPrice(product.price)}
+                          <p className="mt-1 flex items-baseline gap-2 text-sm">
+                            <span
+                              className={
+                                isDiscounted(product)
+                                  ? "font-semibold text-slate-900"
+                                  : "text-slate-600"
+                              }
+                            >
+                              {formatPrice(product.price)}
+                            </span>
+                            {isDiscounted(product) && (
+                              <span className="text-xs text-slate-400 line-through">
+                                {formatPrice(product.oldPrice)}
+                              </span>
+                            )}
                           </p>
 
                           {colors.length > 0 && (

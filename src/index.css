@@ -79,6 +79,16 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Header'ın en üstündeki duyuru şeridi sabit (fixed) durduğu için sayfa
+   içeriği kendi başına onun altına inmez; body'ye şerit yüksekliği kadar
+   üst boşluk verilir ki hero görseli şeridin arkasında kalıp kırpılmasın. */
+:root {
+  --duyuru-h: 2rem; /* Header'daki DuyuruSeridi yüksekliği (h-8) */
+}
+body {
+  padding-top: var(--duyuru-h);
+}
+
 /* Yatay kaydırmada scrollbar'ı gizle */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

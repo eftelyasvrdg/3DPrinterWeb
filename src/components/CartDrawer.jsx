@@ -1,8 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { useProducts } from "../hooks/useProducts";
+import { getGallery } from "../data/productGallery";
 import { formatPrice } from "../utils/price";
+import { isDiscounted } from "../utils/discount";
+import ShippingMeter from "./ShippingMeter";
 
 // Header'daki sepet ikonundan açılan, sağdan kayan mini sepet paneli.
 // Tam sepet incelemesi/ödeme adımı için /sepet sayfasına yönlendirir.
@@ -66,6 +70,143 @@ function MiniPlaceholder({ tint }) {
   );
 }
 
+// Sepet boşken: kısa bilgi, "Tüm Ürünler" bağlantısı ve altında yatay
+// kaydırmalı öneri şeridi — panel boş bir ekran olarak kalmasın.
+function BosSepet({ onNavigate }) {
+  const { products } = useProducts();
+  const { addItem } = useCart();
+  const stripRef = useRef(null);
+
+  // Bir kart genişliği kadar kaydır (BestSellers'daki şeritle aynı davranış)
+  const kaydir = (yon) => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const kart = strip.querySelector("a");
+    const adim = kart ? kart.offsetWidth + 12 : strip.clientWidth * 0.8;
+    strip.scrollBy({ left: yon * adim, behavior: "smooth" });
+  };
+
+  const oneriler = products.slice(0, 6);
+
+  return (
+    <div className="flex flex-1 flex-col overflow-y-auto">
+      {/* Üst blok — boş sepet mesajı ve tüm ürünlere bağlantı */}
+      <div className="flex flex-col items-center justify-center gap-5 px-6 py-16 text-center">
+        <p className="text-sm text-slate-900">Sepetiniz boş</p>
+        <Link
+          to="/urunler"
+          onClick={onNavigate}
+          className="w-full border border-slate-900 py-3.5 text-sm text-slate-900 transition-colors hover:bg-slate-900 hover:text-white"
+        >
+          Tüm Ürünler
+        </Link>
+      </div>
+
+      {/* Öneri şeridi */}
+      {oneriler.length > 0 && (
+        <div className="mt-auto pb-6">
+          <div className="mb-3 flex items-center justify-between px-6">
+            <h3 className="text-sm text-slate-900">Size Özel Ürünler</h3>
+            <div className="flex items-center gap-3 text-slate-400">
+              {[
+                { yon: -1, label: "Önceki", path: "M19 12H5M11 6l-6 6 6 6" },
+                { yon: 1, label: "Sonraki", path: "M5 12h14M13 6l6 6-6 6" },
+              ].map(({ yon, label, path }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => kaydir(yon)}
+                  aria-label={`${label} ürün`}
+                  className="transition-colors hover:text-slate-900"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <path d={path} />
+                  </svg>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div
+            ref={stripRef}
+            className="no-scrollbar flex gap-3 overflow-x-auto scroll-smooth px-6"
+          >
+            {oneriler.map((p) => {
+              const gallery = getGallery(p);
+              return (
+                <Link
+                  key={p.id}
+                  to={`/urunler/${p.id}`}
+                  onClick={onNavigate}
+                  className="group w-32 flex-none"
+                >
+                  <div className="relative aspect-2/3 w-full overflow-hidden bg-platinum">
+                    {gallery[0] ? (
+                      <img
+                        src={gallery[0]}
+                        alt=""
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <MiniPlaceholder tint={p.colors?.[0]?.hex ?? "#40826d"} />
+                    )}
+
+                    {/* Görselin üstünde beliren sepete ekle — kart Link
+                        içinde olduğu için tıklama gezinmeyi tetiklemesin */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        // Link'in onClick'i (paneli kapatan onNavigate)
+                        // tetiklenmesin — panel açık kalsın
+                        e.stopPropagation();
+                        addItem(p, {
+                          color: p.colors?.[0],
+                          image: gallery[0],
+                        });
+                      }}
+                      className="pointer-events-none absolute inset-x-0 bottom-0 cursor-pointer bg-white py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-black opacity-0 transition-opacity duration-300 focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+                    >
+                      Sepete Ekle
+                    </button>
+                  </div>
+                  <p className="mt-2 text-xs uppercase tracking-wide text-slate-800">
+                    {p.name}
+                  </p>
+                  <p className="mt-0.5 flex items-baseline gap-1.5 text-xs">
+                    <span
+                      className={
+                        isDiscounted(p) ? "font-semibold text-slate-900" : "text-slate-500"
+                      }
+                    >
+                      {formatPrice(p.price)}
+                    </span>
+                    {isDiscounted(p) && (
+                      <span className="text-slate-400 line-through">
+                        {formatPrice(p.oldPrice)}
+                      </span>
+                    )}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CartDrawer() {
   const { items, isOpen, closeCart, updateQty, removeItem, subtotal, count } =
     useCart();
@@ -120,32 +261,16 @@ export default function CartDrawer() {
             </div>
 
             {items.length === 0 ? (
-              // Boş durum
-              <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-                <div className="grid h-16 w-16 place-items-center rounded-full bg-platinum text-slate-400">
-                  <Icon name="cart" className="h-7 w-7" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">Sepetin boş</p>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Beğendiğin parçaları sepete ekleyerek başla.
-                  </p>
-                </div>
-                <Link
-                  to="/urunler"
-                  onClick={closeCart}
-                  className="mt-2 inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand"
-                >
-                  Ürünlere Göz At
-                </Link>
-              </div>
+              <BosSepet onNavigate={closeCart} />
             ) : (
               <>
                 {/* Ürün listesi */}
                 <ul className="flex-1 divide-y divide-slate-100 overflow-y-auto px-6">
                   {items.map((it) => (
                     <li key={it.lineId} className="flex gap-4 py-5">
-                      <div className="h-20 w-16 shrink-0 overflow-hidden bg-platinum">
+                      {/* Görsel — küçük küçük resim yerine geniş, portre oranlı
+                          (2/3) blok; ürün detayı ilk bakışta seçilsin */}
+                      <div className="aspect-2/3 w-28 shrink-0 overflow-hidden bg-platinum">
                         {it.image ? (
                           <img
                             src={it.image}
@@ -214,9 +339,10 @@ export default function CartDrawer() {
                       {formatPrice(subtotal)}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Kargo ve vergiler ödeme adımında hesaplanır.
-                  </p>
+                  <p className="mt-1 text-xs text-slate-400">KDV dahildir.</p>
+
+                  {/* Ücretsiz kargo barajı — kalan tutar / doluluk */}
+                  <ShippingMeter subtotal={subtotal} className="mt-4" />
                   <Link
                     to="/sepet"
                     onClick={closeCart}

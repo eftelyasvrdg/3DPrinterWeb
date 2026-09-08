@@ -5,8 +5,10 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ProductGridCard from "../components/ProductGridCard";
 import { useProducts } from "../hooks/useProducts";
-import { getGallery } from "../data/productGallery";
+import { useRecentlyViewed } from "../hooks/useRecentlyViewed";
+import { getGallery, MIN_DETAY_GORSEL } from "../data/productGallery";
 import { formatPrice } from "../utils/price";
+import { isDiscounted, discountPercent } from "../utils/discount";
 import { fadeInLeft, fadeInRight } from "../motion";
 import { useCart } from "../context/CartContext";
 
@@ -109,7 +111,7 @@ function DetaySekmeleri({ sekmeler }) {
 }
 
 // Görsel yokken gösterilen, ürünün ilk rengine göre tonlanmış uçak silüeti
-function Placeholder({ tint }) {
+function Placeholder({ tint, aci = 0, className = "h-28 w-28" }) {
   return (
     <div
       className="grid h-full w-full place-items-center"
@@ -117,8 +119,8 @@ function Placeholder({ tint }) {
     >
       <svg
         viewBox="0 0 24 24"
-        className="h-28 w-28 opacity-30"
-        style={{ color: tint }}
+        className={className + " opacity-30"}
+        style={{ color: tint, transform: `rotate(${aci}deg)` }}
         fill="currentColor"
         aria-hidden="true"
       >
@@ -140,6 +142,19 @@ export default function ProductDetailPage() {
     [products, id],
   );
 
+  // Son görüntülenenler — kayıttaki id'ler, sıralarını koruyarak ürüne
+  // dönüştürülür. Açık olan ürün ve artık veride olmayan id'ler ayıklanır.
+  const recentIds = useRecentlyViewed(id);
+  const sonGezilen = useMemo(
+    () =>
+      recentIds
+        .filter((rid) => rid !== id)
+        .map((rid) => products.find((p) => p.id === rid))
+        .filter(Boolean)
+        .slice(0, 4),
+    [recentIds, products, id],
+  );
+
   // Aynı kategoriden diğer ürünler; yoksa kalan ürünlerden ilk dördü
   const benzer = useMemo(() => {
     if (!product) return [];
@@ -151,6 +166,17 @@ export default function ProductDetailPage() {
   const gallery = getGallery(product);
   const colors = product?.colors ?? [];
   const tint = colors[0]?.hex ?? "#40826d";
+
+  // Detay galerisi her ürün için en az MIN_DETAY_GORSEL kare gösterir:
+  // gerçek görseller yetmezse kalanlar (src: null) yer tutucuyla çizilir.
+  // Böylece küçük görsel şeridi her üründe aynı düzende durur.
+  const kareler = [
+    ...gallery.map((src) => ({ src })),
+    ...Array.from(
+      { length: Math.max(MIN_DETAY_GORSEL - gallery.length, 0) },
+      () => ({ src: null }),
+    ),
+  ];
 
   const [aktifGorsel, setAktifGorsel] = useState(0);
   const [aktifRenk, setAktifRenk] = useState(0);
@@ -176,7 +202,7 @@ export default function ProductDetailPage() {
   }, [eklendi]);
 
   // Veri henüz gelmemişken indeks taşmasın diye galeri sınırına kırp
-  const gorselIndex = Math.min(aktifGorsel, Math.max(gallery.length - 1, 0));
+  const gorselIndex = Math.min(aktifGorsel, kareler.length - 1);
 
   return (
     <div className="min-h-screen bg-white font-franklin">
@@ -222,11 +248,11 @@ export default function ProductDetailPage() {
               <motion.div variants={fadeInLeft} initial="hidden" animate="show">
                 <div className="flex gap-4">
                   {/* Küçük görseller — masaüstünde solda dikey şerit */}
-                  {gallery.length > 1 && (
+                  {kareler.length > 1 && (
                     <div className="hidden w-20 shrink-0 flex-col gap-3 md:flex">
-                      {gallery.map((src, i) => (
+                      {kareler.map((kare, i) => (
                         <button
-                          key={src}
+                          key={kare.src ?? `bos-${i}`}
                           type="button"
                           onMouseEnter={() => setAktifGorsel(i)}
                           onClick={() => setAktifGorsel(i)}
@@ -238,13 +264,17 @@ export default function ProductDetailPage() {
                               : "opacity-60 hover:opacity-100")
                           }
                         >
-                          <img
-                            src={src}
-                            alt=""
-                            className="h-full w-full object-cover"
-                            loading="lazy"
-                            draggable={false}
-                          />
+                          {kare.src ? (
+                            <img
+                              src={kare.src}
+                              alt=""
+                              className="h-full w-full object-cover"
+                              loading="lazy"
+                              draggable={false}
+                            />
+                          ) : (
+                            <Placeholder tint={tint} aci={i * 20} className="h-8 w-8" />
+                          )}
                         </button>
                       ))}
                     </div>
@@ -252,26 +282,30 @@ export default function ProductDetailPage() {
 
                   {/* Ana görsel — açılar üst üste, opacity ile yumuşak geçiş */}
                   <div className="relative aspect-4/5 flex-1 overflow-hidden bg-platinum">
-                    {gallery.length === 0 ? (
-                      <Placeholder tint={tint} />
-                    ) : (
-                      gallery.map((src, i) => (
+                    {kareler.map((kare, i) => {
+                      const gorunur = gorselIndex === i;
+                      const ortak = {
+                        className: "absolute inset-0 h-full w-full",
+                        initial: false,
+                        animate: { opacity: gorunur ? 1 : 0, scale: gorunur ? 1 : 1.03 },
+                        transition: { duration: 0.6, ease: easeOut },
+                      };
+                      return kare.src ? (
                         <motion.img
-                          key={src}
-                          src={src}
+                          key={kare.src}
+                          src={kare.src}
                           alt={product.name}
-                          className="absolute inset-0 h-full w-full object-cover"
-                          initial={false}
-                          animate={{
-                            opacity: gorselIndex === i ? 1 : 0,
-                            scale: gorselIndex === i ? 1 : 1.03,
-                          }}
-                          transition={{ duration: 0.6, ease: easeOut }}
+                          {...ortak}
+                          className={ortak.className + " object-cover"}
                           loading={i === 0 ? "eager" : "lazy"}
                           draggable={false}
                         />
-                      ))
-                    )}
+                      ) : (
+                        <motion.div key={`bos-${i}`} {...ortak}>
+                          <Placeholder tint={tint} aci={i * 20} />
+                        </motion.div>
+                      );
+                    })}
 
                     {product.isNew && (
                       <span className="absolute left-4 top-4 rounded-md border border-slate-300 bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-700 backdrop-blur">
@@ -282,11 +316,11 @@ export default function ProductDetailPage() {
                 </div>
 
                 {/* Mobilde küçük görseller ana görselin altında yatay şerit olur */}
-                {gallery.length > 1 && (
+                {kareler.length > 1 && (
                   <div className="mt-3 flex gap-3 md:hidden">
-                    {gallery.map((src, i) => (
+                    {kareler.map((kare, i) => (
                       <button
-                        key={src}
+                        key={kare.src ?? `bos-${i}`}
                         type="button"
                         onClick={() => setAktifGorsel(i)}
                         aria-label={`${i + 1}. görseli göster`}
@@ -297,13 +331,17 @@ export default function ProductDetailPage() {
                             : "opacity-60")
                         }
                       >
-                        <img
-                          src={src}
-                          alt=""
-                          className="h-full w-full object-cover"
-                          loading="lazy"
-                          draggable={false}
-                        />
+                        {kare.src ? (
+                          <img
+                            src={kare.src}
+                            alt=""
+                            className="h-full w-full object-cover"
+                            loading="lazy"
+                            draggable={false}
+                          />
+                        ) : (
+                          <Placeholder tint={tint} aci={i * 20} className="h-8 w-8" />
+                        )}
                       </button>
                     ))}
                   </div>
@@ -325,9 +363,22 @@ export default function ProductDetailPage() {
                   {product.name}
                 </h1>
 
-                <p className="mt-4 text-xl text-slate-900">
-                  {formatPrice(product.price)}
-                </p>
+                {/* Fiyat — indirimliyse eski fiyat üzeri çizili ve oran rozeti */}
+                <div className="mt-4 flex flex-wrap items-baseline gap-3">
+                  <p className="text-xl text-slate-900">
+                    {formatPrice(product.price)}
+                  </p>
+                  {isDiscounted(product) && (
+                    <>
+                      <p className="text-sm text-slate-400 line-through">
+                        {formatPrice(product.oldPrice)}
+                      </p>
+                      <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+                        %{discountPercent(product)} indirim
+                      </span>
+                    </>
+                  )}
+                </div>
 
                 <p className="mt-6 max-w-prose text-sm leading-relaxed text-slate-600">
                   {product.description}
@@ -502,6 +553,21 @@ export default function ProductDetailPage() {
                 </h2>
                 <div className="mt-6 grid grid-cols-2 gap-x-1 gap-y-8 lg:grid-cols-4">
                   {benzer.map((p) => (
+                    <ProductGridCard key={p.id} product={p} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Son görüntülenenler — daha önce açtığın ürünler (tarayıcıda
+                saklanır, ilk ziyarette boş olduğu için bölüm hiç çizilmez) */}
+            {sonGezilen.length > 0 && (
+              <section className="mt-24">
+                <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-800">
+                  Son Görüntülenenler
+                </h2>
+                <div className="mt-6 grid grid-cols-2 gap-x-1 gap-y-8 lg:grid-cols-4">
+                  {sonGezilen.map((p) => (
                     <ProductGridCard key={p.id} product={p} />
                   ))}
                 </div>

@@ -47,7 +47,7 @@ export default function Home() {
   return (
     <div className="bg-white">
       {/* HERO — ilk ekranı tamamen kaplar (yükseklik sabit = tam ekran) */}
-      <section className="relative h-screen w-full overflow-hidden">
+      <section className="relative h-[calc(100vh-var(--duyuru-h))] w-full overflow-hidden">
         {/* Arka plan görseli: genişliği tam sığar, object-cover ile net */}
         <img
           src={f16Main}

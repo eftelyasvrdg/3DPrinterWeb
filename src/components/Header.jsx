@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import ProductsMegaMenu from "./ProductsMegaMenu";
 import { useCart } from "../context/CartContext";
+import { UCRETSIZ_KARGO_LIMITI } from "../utils/shipping";
+// Ürünler sayfasındaki "İndirimli" filtresini açan sorgu anahtarı
+import { INDIRIM_PARAM } from "../data/filters";
 
 // motion + react-router Link — animasyonlu, SPA içi gezinen bağlantı
 const MotionLink = motion.create(Link);
@@ -26,6 +29,46 @@ const icons = {
   ),
 };
 
+// Header'ın en üstündeki ince beyaz şeritte sırayla dönen duyurular.
+// Her seferinde tek satır görünür; süre dolunca çapraz geçişle değişir.
+const DUYURULAR = [
+  `${UCRETSIZ_KARGO_LIMITI} TL üzeri siparişlerde kargo ücretsiz`,
+  "ILKSIPARİS kodu ile ilk siparişinizde %10 indirim",
+];
+const DUYURU_SURESI = 4500; // ms
+
+function DuyuruSeridi() {
+  const [i, setI] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(
+      () => setI((n) => (n + 1) % DUYURULAR.length),
+      DUYURU_SURESI,
+    );
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <div className="relative h-8 overflow-hidden bg-white">
+      {/* aria-live: metin değişince ekran okuyucu da yeni duyuruyu okur */}
+      <AnimatePresence mode="wait">
+        <motion.p
+          key={i}
+          aria-live="polite"
+          // Sağdan hızla girip sola doğru çıkar (kayan şerit hissi)
+          initial={{ opacity: 0, x: 80 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -80 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="absolute inset-0 grid place-items-center px-4 text-center text-xs font-medium tracking-wide text-slate-900"
+        >
+          {DUYURULAR[i]}
+        </motion.p>
+      </AnimatePresence>
+    </div>
+  );
+}
+
 function NavIcon({ name }) {
   return (
     <svg
@@ -43,20 +86,23 @@ function NavIcon({ name }) {
   );
 }
 
-export default function Header({ light = false }) {
-  // solid=true: açık zeminli iç sayfalarda Header kalıcı arka plan alır
-  // (aksi halde beyaz yazı beyaz zeminde okunmaz).
+export default function Header({ light = false, solid = false }) {
+  // light=true: açık zeminli iç sayfalar — yazılar koyu, altta ince çizgi.
+  // solid=true: arkasında görsel olan ama beyaz header istenen sayfalar
+  // (ör. SSS) — header'a dolu beyaz zemin verilir.
   // `to` → SPA içi route (react-router Link); `href` → bölüm çapası (anchor).
   // Çapa linkleri "/#..." ile başlar; başka sayfadan da ana sayfaya gidip kayar.
   const nav = [
     { label: "Ana Sayfa", to: "/" },
     // mega: true → üzerine gelince geniş ürün menüsü açılır
     { label: "Ürünler", to: "/urunler", mega: true },
-    { label: "Hakkımızda", href: "/#hakkimizda" },
+    // İndirim de Ürünler sayfasına gider; tek farkı ?indirim=1 sorgusuyla
+    // sayfanın "İndirimli" filtresini açık başlatması.
+    { label: "İndirim", to: `/urunler?${INDIRIM_PARAM}=1` },
     { label: "SSS", to: "/sss" },
   ];
 
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, search } = useLocation();
   const { count, toggleCart } = useCart();
 
   // Bir route'un hangi nav sekmesine denk geldiğini bulur. Önce çapa
@@ -66,24 +112,30 @@ export default function Header({ light = false }) {
   // /urunler/f16-scale-148 → Ürünler). Eşleşme yoksa -1 döner (Sepet/Hesap
   // gibi nav'da olmayan sayfalarda hiçbir sekme yanlışlıkla seçili
   // görünmesin diye).
-  const routeIndex = (path, currentHash) => {
+  const routeIndex = (path, currentHash, currentSearch) => {
     if (currentHash) {
       const i = nav.findIndex((n) => n.href === `${path}${currentHash}`);
       if (i !== -1) return i;
     }
+    // /urunler adresini iki sekme paylaşıyor: sorguda indirim=1 varsa
+    // "İndirim", yoksa "Ürünler" seçili olsun.
+    const indirimli =
+      new URLSearchParams(currentSearch).get(INDIRIM_PARAM) === "1";
     return nav.findIndex((n) => {
       if (!n.to) return false;
-      return n.to === "/" ? path === "/" : path === n.to || path.startsWith(n.to + "/");
+      const [to, query] = n.to.split("?");
+      if (Boolean(query?.includes(`${INDIRIM_PARAM}=1`)) !== indirimli) return false;
+      return to === "/" ? path === "/" : path === to || path.startsWith(to + "/");
     });
   };
 
-  const [active, setActive] = useState(() => routeIndex(pathname, hash));
+  const [active, setActive] = useState(() => routeIndex(pathname, hash, search));
 
   // Route değişince aktif sekme yeniden hesaplanır — aksi halde ör.
   // profile gidince "Ana Sayfa" pill'i seçili görünmeye devam ederdi.
   useEffect(() => {
-    setActive(routeIndex(pathname, hash));
-  }, [pathname, hash]);
+    setActive(routeIndex(pathname, hash, search));
+  }, [pathname, hash, search]);
 
   // Mega menü (Ürünler) açık mı? mounted: ilk açılıştan sonra bileşen bağlı
   // kalsın ki ürün verisi her hover'da yeniden çekilmesin.
@@ -136,23 +188,28 @@ export default function Header({ light = false }) {
   // üstteyken (transparan) yazılar beyaz kalır. light=true sayfalarda ise
   // en üstte de yazılar koyu, altta ince açık gri çerçeve olur.
   // Mega menü açıkken header beyaz panelin devamı gibi görünsün.
-  const onLight = light || scrolled || megaOpen;
+  const onLight = light || solid || scrolled || megaOpen;
   const headerBg = megaOpen
     ? "bg-white"
     : scrolled
       ? "bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm"
-      : light
-        ? "bg-transparent border-b border-slate-200"
-        : "bg-transparent";
+      : solid
+        ? "bg-white"
+        : light
+          ? "bg-transparent border-b border-slate-200"
+          : "bg-transparent";
   const logoText = onLight ? "text-slate-900" : "text-white drop-shadow";
   const logoBadge = onLight
     ? "bg-slate-900/5 text-slate-900 ring-1 ring-slate-900/10"
     : "bg-white/15 text-white ring-1 ring-white/25 backdrop-blur";
   const navInactive = onLight
-    ? "text-slate-700 hover:bg-slate-900/5"
-    : "text-white/90 drop-shadow hover:bg-white/10";
-  // Aktif (tıklanan) sekme her zaman beyaz pill kalır — ana sayfadaki gibi.
-  const navActive = "bg-white text-slate-900 shadow-lg";
+    ? "text-slate-700 hover:text-slate-900"
+    : "text-white/90 drop-shadow hover:text-white";
+  // Aktif (tıklanan) sekme: pill yerine metnin altında ince çizgi.
+  const navActive = onLight ? "text-slate-900" : "text-white drop-shadow";
+  // Çizgi rengi: koyu hero üstünde beyaz; açık/scroll'lu beyaz header'da ise
+  // koyu (beyaz çizgi beyaz zeminde görünmezdi).
+  const navUnderline = onLight ? "bg-slate-900" : "bg-white";
   // Sepet/profil butonları her zaman aynı, tek başına okunaklı stilde:
   // koyu hero görselinin üstünde de, açık/beyaz zeminde de (ör. sağı beyaz
   // panel olan giriş sayfası) aynı kontrastı korusun diye arka plana göre
@@ -175,6 +232,9 @@ export default function Header({ light = false }) {
       // Fare header + açılan panel alanından çıkınca mega menü kapanır
       onMouseLeave={() => setMegaOpen(false)}
     >
+      {/* En üstte ince beyaz duyuru şeridi */}
+      <DuyuruSeridi />
+
       {/* Tam genişlik: menü en solda, logo ekranın tam ortasında, ikonlar en sağda */}
       <div className="relative flex w-full items-center justify-between py-5 pl-2 pr-2 sm:pl-3 sm:pr-3">
         {/* Logo — absolute ile başlıkta tam ortada durur (sol menü / sağ
@@ -192,13 +252,23 @@ export default function Header({ light = false }) {
           <span>FORGE</span>
         </Link>
 
-        {/* Sol menü — tıklanan öğe beyaz pill olur */}
+        {/* Sol menü — tıklanan öğenin altı çizili olur */}
         <nav className="hidden items-center gap-1.5 md:flex">
           {nav.map((item, i) => {
             const isActive = active === i;
             const className =
-              "rounded-full px-4 py-2 text-sm font-semibold transition-colors " +
+              "relative px-3 py-2 text-sm font-semibold transition-colors " +
               (isActive ? navActive : navInactive);
+            // Alt çizgi: layoutId sayesinde sekmeler arasında kayarak geçer
+            const underline = isActive && (
+              <motion.span
+                layoutId="nav-underline"
+                className={
+                  "absolute inset-x-3 bottom-1 h-0.5 rounded-full " + navUnderline
+                }
+                transition={{ type: "spring", stiffness: 400, damping: 32 }}
+              />
+            );
             const motionProps = {
               onClick: () => setActive(i),
               // Ürünler'e gelince mega menü açılır, diğer sekmelerde kapanır
@@ -221,10 +291,12 @@ export default function Header({ light = false }) {
             return item.to ? (
               <MotionLink key={item.label} to={item.to} {...motionProps}>
                 {item.label}
+                {underline}
               </MotionLink>
             ) : (
               <motion.a key={item.label} href={item.href} {...motionProps}>
                 {item.label}
+                {underline}
               </motion.a>
             );
           })}

@@ -170,8 +170,16 @@ export default function ProductFilterBar({
   const activeCount =
     filters.cats.length + filters.colors.length + (filters.priceId ? 1 : 0);
 
+  // onlyDiscount bir filtre çubuğu seçeneği değil, sayfanın kipidir
+  // (Header'daki "İndirim" sekmesi açar) — "Temizle" onu sıfırlamaz.
   const clearAll = () =>
-    onChange({ cats: [], colors: [], priceId: null, sort: filters.sort });
+    onChange((f) => ({
+      cats: [],
+      colors: [],
+      priceId: null,
+      onlyDiscount: f.onlyDiscount,
+      sort: f.sort,
+    }));
 
   const activeSort =
     sortOptions.find((s) => s.id === filters.sort)?.label ?? "Sırala";

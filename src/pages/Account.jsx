@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
+import {
+  googleHazir,
+  googleGirisBaslat,
+  googleGirisSayfasiniAc,
+  googleDonusunuIsle,
+} from "../utils/googleAuth";
 import Footer from "../components/Footer";
 import { fadeInUp } from "../motion";
 import girisGorseli from "../assets/urunler_header1.jpg";
@@ -169,9 +175,10 @@ function SifreAlani({ label, ...props }) {
 // "şifremi unuttum" da aynı sebeple bir bilgi notu gösterir — sessizce
 // hiçbir şey yapmak yerine durumu açıkça söylerler. Java backend hazır
 // olduğunda burası gerçek bir auth isteğine bağlanabilir.
-function GirisEkrani({ onGiris }) {
+function GirisEkrani({ onGiris, disHata = "" }) {
   const [mod, setMod] = useState("giris"); // "giris" | "kayit"
   const [form, setForm] = useState({ ad: "", eposta: "", sifre: "", sifreTekrar: "" });
+  const [sozlesme, setSozlesme] = useState(false);
   const [hata, setHata] = useState("");
   const [not, setNot] = useState("");
 
@@ -190,16 +197,52 @@ function GirisEkrani({ onGiris }) {
     setNot("");
   };
 
+  // Kayıt sırasında canlı gösterilen şifre kuralları — kullanıcı gönder'e
+  // basmadan neyin eksik olduğunu görür.
+  const sifreKurallari = [
+    { etiket: "En az 8 karakter", gecerli: form.sifre.length >= 8 },
+    { etiket: "En az bir harf", gecerli: /[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(form.sifre) },
+    { etiket: "En az bir rakam", gecerli: /\d/.test(form.sifre) },
+  ];
+  const sifreGecerli = sifreKurallari.every((k) => k.gecerli);
+  const epostaGecerli = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.eposta.trim());
+  const sifrelerEsit =
+    form.sifreTekrar.length > 0 && form.sifre === form.sifreTekrar;
+
   const gonder = (e) => {
     e.preventDefault();
-    if (mod === "kayit") {
-      if (!form.ad.trim()) return setHata("Ad soyad gerekli.");
-      if (form.sifre.length < 6) return setHata("Şifre en az 6 karakter olmalı.");
-      if (form.sifre !== form.sifreTekrar) return setHata("Şifreler eşleşmiyor.");
-    }
-    if (!form.eposta.trim() || !form.sifre) return setHata("E-posta ve şifre gerekli.");
+    const eposta = form.eposta.trim().toLowerCase();
 
-    onGiris({ ad: form.ad.trim(), eposta: form.eposta.trim() });
+    if (!epostaGecerli) return setHata("Geçerli bir e-posta adresi gir.");
+    if (!form.sifre) return setHata("Şifre gerekli.");
+
+    if (mod === "kayit") {
+      if (form.ad.trim().split(/\s+/).length < 2) {
+        return setHata("Ad ve soyadını birlikte yaz.");
+      }
+      if (!sifreGecerli) return setHata("Şifre kurallarını karşılamıyor.");
+      if (form.sifre !== form.sifreTekrar) return setHata("Şifreler eşleşmiyor.");
+      if (!sozlesme) {
+        return setHata("Devam etmek için üyelik sözleşmesini onaylaman gerekiyor.");
+      }
+    }
+
+    onGiris({ ad: form.ad.trim(), eposta });
+  };
+
+  const googleTikla = () => {
+    // Client ID tanımlıysa gerçek OAuth akışı: Google hesap seçme ekranına
+    // gidilir ve dönüşte hesap bilgisiyle oturum açılır.
+    if (googleHazir) {
+      googleGirisBaslat();
+      return;
+    }
+    // Tanımlı değilse en azından Google'ın giriş sayfası açılır; hesabın
+    // siteye dönebilmesi için client ID gerektiğini not olarak söyler.
+    googleGirisSayfasiniAc();
+    setNot(
+      "Google giriş sayfası yeni sekmede açıldı. Hesabınla doğrudan buraya dönebilmen için .env dosyasına VITE_GOOGLE_CLIENT_ID eklenmeli.",
+    );
   };
 
   return (
@@ -213,10 +256,10 @@ function GirisEkrani({ onGiris }) {
           : "Hızlı sipariş ve takip için hesabını oluştur."}
       </p>
 
-      {/* Google ile devam et — henüz bağlı değil, tıklanınca bunu açıkça söyler */}
+      {/* Google ile devam et — gerçek Google hesap seçme ekranına yönlendirir */}
       <button
         type="button"
-        onClick={() => setNot("Google ile giriş yakında burada aktif olacak.")}
+        onClick={googleTikla}
         className="mt-7 flex h-12 w-full items-center justify-center gap-3 rounded-full bg-slate-900/5 text-sm font-medium text-slate-700 ring-1 ring-slate-900/10 transition-colors hover:bg-slate-900/10"
       >
         <GoogleIcon />
@@ -281,13 +324,61 @@ function GirisEkrani({ onGiris }) {
           placeholder="••••••••"
           {...alan("sifre")}
         />
+
+        {/* Kayıtta şifre kuralları canlı olarak işaretlenir */}
+        {mod === "kayit" && form.sifre.length > 0 && (
+          <ul className="-mt-2 space-y-1">
+            {sifreKurallari.map((k) => (
+              <li
+                key={k.etiket}
+                className={
+                  "flex items-center gap-2 text-xs " +
+                  (k.gecerli ? "text-slate-600" : "text-slate-400")
+                }
+              >
+                <span
+                  className={
+                    "h-1.5 w-1.5 rounded-full " +
+                    (k.gecerli ? "bg-slate-900" : "bg-slate-300")
+                  }
+                />
+                {k.etiket}
+              </li>
+            ))}
+          </ul>
+        )}
+
         {mod === "kayit" && (
-          <SifreAlani
-            label="Şifre (Tekrar)"
-            autoComplete="new-password"
-            placeholder="••••••••"
-            {...alan("sifreTekrar")}
-          />
+          <div>
+            <SifreAlani
+              label="Şifre (Tekrar)"
+              autoComplete="new-password"
+              placeholder="••••••••"
+              {...alan("sifreTekrar")}
+            />
+            {form.sifreTekrar.length > 0 && !sifrelerEsit && (
+              <p className="mt-1.5 text-xs text-red-500">Şifreler eşleşmiyor.</p>
+            )}
+          </div>
+        )}
+
+        {/* Üyelik sözleşmesi onayı — kayıt için zorunlu */}
+        {mod === "kayit" && (
+          <label className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-500">
+            <input
+              type="checkbox"
+              checked={sozlesme}
+              onChange={(e) => {
+                setHata("");
+                setSozlesme(e.target.checked);
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-slate-900"
+            />
+            <span>
+              Üyelik sözleşmesini ve kişisel verilerin işlenmesine ilişkin
+              aydınlatma metnini okudum, onaylıyorum.
+            </span>
+          </label>
         )}
 
         {mod === "giris" && (
@@ -310,7 +401,9 @@ function GirisEkrani({ onGiris }) {
           </div>
         )}
 
-        {hata && <p className="text-xs font-medium text-red-500">{hata}</p>}
+        {(hata || disHata) && (
+          <p className="text-xs font-medium text-red-500">{hata || disHata}</p>
+        )}
         {not && <p className="text-xs leading-relaxed text-slate-500">{not}</p>}
 
         <motion.button
@@ -562,6 +655,7 @@ export default function AccountPage() {
   const [oturum, setOturum] = useState(() => oku(OTURUM_KEY, false));
   const [profil, setProfil] = useState(() => oku(PROFIL_KEY, bosProfil));
   const [sekme, setSekme] = useState("profil");
+  const [googleHatasi, setGoogleHatasi] = useState("");
 
   useEffect(() => {
     window.localStorage.setItem(OTURUM_KEY, JSON.stringify(oturum));
@@ -579,6 +673,24 @@ export default function AccountPage() {
     setOturum(true);
   };
 
+  // Google'dan dönüş: adresin çıpasında jeton varsa profil çekilip oturum
+  // açılır. Normal ziyarette (çıpa boş) hiçbir şey yapmaz.
+  useEffect(() => {
+    let iptal = false;
+    googleDonusunuIsle()
+      .then((kullanici) => {
+        if (kullanici && !iptal) girisYap(kullanici);
+      })
+      .catch((err) => {
+        if (!iptal) setGoogleHatasi(err.message);
+      });
+    return () => {
+      iptal = true;
+    };
+    // Yalnızca ilk açılışta çalışır
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Çıkış yalnızca oturumu kapatır — profil/adres verisi cihazda kalır,
   // tekrar giriş yapınca aynı bilgiler görünür.
   const cikisYap = () => {
@@ -589,37 +701,33 @@ export default function AccountPage() {
   if (!oturum) {
     return (
       <div className="min-h-screen bg-white font-franklin">
-        {/* light verilmez: header görselin üstünde tamamen saydam kalır,
-            tıpkı ana sayfa hero'sundaki gibi. */}
-        <Header />
-        <main>
+        {/* Beyaz zeminli header — sayfa onun altından başlar */}
+        <Header solid />
+        {/* pt-20: header 112px; body zaten duyuru şeridi kadar (32px)
+            aşağıdan başlıyor, kalan 80px burada verilir. */}
+        <main className="pt-20">
           {/* Kapsayıcı/çerçeve olmadan doğrudan sayfada — görsel tam
-              genişlikte, sayfanın kendisiymiş gibi akar; üstte boşluk
-              bırakılmaz ki saydam header'ın altında görsel devam etsin. */}
+              genişlikte, sayfanın kendisiymiş gibi akar. */}
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             animate="show"
-            className="grid md:min-h-screen md:grid-cols-2"
+            className="grid md:min-h-[calc(100svh-112px)] md:grid-cols-2"
           >
-            {/* Sol — marka görseli. Mobilde de görünür (kısa bir şerit) ki
-                saydam header'ın her zaman altında bir görsel olsun; md ve
-                üstünde tam ekran yüksekliğinde SABİT kalır — Giriş Yap /
-                Kayıt Ol arasında form uzunluğu değişse de görsel büyüyüp
-                küçülmez. */}
-            <div className="relative h-64 sm:h-80 md:h-screen">
+            {/* Sol — marka görseli. md ve üstünde header hariç ekran
+                yüksekliğinde SABİT kalır: Giriş Yap / Kayıt Ol arasında form
+                uzunluğu değişse de görsel büyüyüp küçülmez. */}
+            <div className="relative h-64 sm:h-80 md:h-[calc(100svh-112px)]">
               <img
                 src={girisGorseli}
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover"
               />
-              {/* Üstte saydam header'ın yazıları okunaklı kalsın diye hafif karartma */}
-              <div className="absolute inset-0 bg-linear-to-b from-slate-950/45 via-transparent to-transparent" />
             </div>
 
             {/* Sağ — giriş/kayıt formu */}
             <div className="flex items-center justify-center px-6 py-12 sm:px-10 sm:py-16 md:px-16">
-              <GirisEkrani onGiris={girisYap} />
+              <GirisEkrani onGiris={girisYap} disHata={googleHatasi} />
             </div>
           </motion.div>
         </main>

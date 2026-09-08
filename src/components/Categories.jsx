@@ -19,19 +19,23 @@ const CATEGORIES = [
 
 export default function Categories() {
   return (
-    <section className="bg-white pt-20 sm:pt-28">
-      {/* Sade, tanıtım niteliğinde kısa slogan — kategori galerisinin üstünde */}
-      <motion.p
+    <section className="bg-white pt-8 sm:pt-12">
+      {/* Galerinin sol üstünde sade, altı çizili bağlantı — tüm ürünler sayfası */}
+      <motion.div
         variants={fadeInUp}
         initial="hidden"
         whileInView="show"
         viewport={viewport}
-        className="mx-auto mb-14 max-w-2xl px-6 text-center font-franklin text-sm leading-relaxed text-slate-700 sm:mb-20 sm:text-base"
+        className="mb-5 px-4 sm:px-6"
       >
-        Gökyüzünden ilhamla şekillenen çizgiler, masaüstünüzde yeniden hayat
-        buluyor — her model, F-16&rsquo;nın ruhunu en ince ayrıntısına kadar
-        yansıtır.
-      </motion.p>
+        <Link
+          to="/urunler"
+          className="group inline-block font-franklin text-xs font-semibold uppercase tracking-[0.2em] text-black"
+        >
+          Tümünü Keşfet
+          <span className="mt-1 block h-px w-full bg-black" />
+        </Link>
+      </motion.div>
 
       <motion.div
         className="grid grid-cols-2 gap-0.5 bg-white md:grid-cols-4"

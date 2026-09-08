@@ -21,6 +21,7 @@
     "material": "PLA+ · Modüler",
     "description": "Gösterge paneli ve kanopi detaylarıyla masaüstü kokpit replikası.",
     "price": 2359.9,
+    "oldPrice": 2949.9,
     "isNew": false,
     "colors": [
       { "name": "Antrasit", "hex": "#3a3f45" },
@@ -50,6 +51,7 @@
     "material": "PETG · Dayanıklı",
     "description": "Günlük kullanıma uygun, hafif ve dayanıklı mini F-16 anahtarlıkları.",
     "price": 249.9,
+    "oldPrice": 329.9,
     "isNew": false,
     "colors": [
       { "name": "Siyah", "hex": "#1a1a1a" },
@@ -66,6 +68,7 @@
     "material": "PLA · Çok renkli",
     "description": "Silüet ve rozet detaylarıyla duvara asılabilen dekoratif pano.",
     "price": 899.9,
+    "oldPrice": 1199.9,
     "isNew": false,
     "colors": [
       { "name": "Camo Yeşil", "hex": "#4a5d3a" },
