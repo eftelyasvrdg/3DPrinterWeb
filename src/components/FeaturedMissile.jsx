@@ -18,12 +18,17 @@ const ACILAR = [
 ];
 
 // Öne çıkan ürün bölümü — tam genişlik görsel galerisi (3 açı hover ile değişir).
-export default function FeaturedMissile() {
+// Farklı görsellerle tekrar kullanılabilir: id, acilar ve urunUrl dışarıdan verilebilir.
+export default function FeaturedMissile({
+  id = "fuze-urun",
+  acilar = ACILAR,
+  urunUrl = URUN_URL,
+}) {
   const [aktif, setAktif] = useState(0);
 
   return (
     <section
-      id="fuze-urun"
+      id={id}
       className="scroll-mt-24 bg-[#444446]"
     >
       {/* Görsel: tam genişlik, object-cover, 3 açı arası geçiş */}
@@ -39,7 +44,7 @@ export default function FeaturedMissile() {
         className="relative h-[calc(100svh-112px)] min-h-120 overflow-hidden bg-[#2b2e2b]"
       >
         {/* Üç görsel üst üste; aktif olan opacity ile öne çıkar (crossfade) */}
-        {ACILAR.map((aci, i) => (
+        {acilar.map((aci, i) => (
           <motion.img
             key={i}
             src={aci.src}
@@ -56,10 +61,10 @@ export default function FeaturedMissile() {
         {/* Üç görünmez bölge — üzerine gelince ilgili açıyı gösterir,
             tıklanınca ürün detayına gider (görselin tamamı tıklanabilir) */}
         <div className="absolute inset-0 flex">
-          {ACILAR.map((_, i) => (
+          {acilar.map((_, i) => (
             <Link
               key={i}
-              to={URUN_URL}
+              to={urunUrl}
               aria-label={`Ürünü keşfet — ${i + 1}. açı`}
               onMouseEnter={() => setAktif(i)}
               onFocus={() => setAktif(i)}
@@ -71,7 +76,7 @@ export default function FeaturedMissile() {
         {/* Üst ortada sade metin bağlantı — ürün detayına gider.
             Hover bölgelerinin üstünde kalsın diye z-10. */}
         <Link
-          to={URUN_URL}
+          to={urunUrl}
           className="group absolute left-1/2 top-8 z-10 -translate-x-1/2 text-sm font-semibold uppercase tracking-[0.2em] text-white/90 drop-shadow transition-colors hover:text-white"
         >
           Ürünü keşfet
@@ -81,7 +86,7 @@ export default function FeaturedMissile() {
 
         {/* Açı göstergesi — alt ortada ince çizgiler */}
         <div className="pointer-events-none absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
-          {ACILAR.map((_, i) => (
+          {acilar.map((_, i) => (
             <span
               key={i}
               className={`h-0.5 rounded-full transition-all duration-500 ${

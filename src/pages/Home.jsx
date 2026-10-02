@@ -8,6 +8,16 @@ import Footer from "../components/Footer";
 import { fadeInUp, fadeInRight, staggerContainer } from "../motion";
 import f16Main from "../assets/f16_main1.jpg";
 import fuze from "../assets/fuze_arkaplansiz.png";
+import joystick1 from "../assets/joysticks/joystick1.jpeg";
+import joystick2 from "../assets/joysticks/joystick2.jpeg";
+import joystick3 from "../assets/joysticks/joystick3.jpeg";
+
+// İkinci öne çıkan ürün (joystick) galerisinin açıları
+const IKINCI_URUN_ACILARI = [
+  { src: joystick1, alt: "Joystick — ön açı" },
+  { src: joystick2, alt: "Joystick — yan açı" },
+  { src: joystick3, alt: "Joystick — üst açı" },
+];
 
 // Kontrollü, eased (yumuşak) kaydırma — CSS smooth-scroll ile çakışmaması için
 // animasyon süresince geçici olarak devre dışı bırakılır.
@@ -144,8 +154,13 @@ export default function Home() {
       {/* Füze ürün bölümü */}
       <FeaturedMissile />
 
-      {/* Müşteri yorumları — satın alma kararına yakın sosyal kanıt */}
-      <Testimonials />
+      {/* İkinci öne çıkan ürün — aynı galeri, farklı görseller; boşluksuz hemen altta */}
+      <FeaturedMissile id="ikinci-urun" acilar={IKINCI_URUN_ACILARI} />
+
+      {/* Müşteri yorumları — şimdilik gizli; tekrar açmak için `hidden` kaldırılmalı */}
+      <div hidden>
+        <Testimonials />
+      </div>
 
       {/* Alt bilgi */}
       <Footer />
