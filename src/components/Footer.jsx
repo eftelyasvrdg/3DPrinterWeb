@@ -1,5 +1,11 @@
+import { useMemo } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { fadeInUp, staggerContainer, viewport } from "../motion";
+import { useProducts } from "../hooks/useProducts";
+import { INDIRIM_PARAM, kategoriUrl, uniqueCategories } from "../data/filters";
+import { ILETISIM, SOSYAL, emailUrl, haritaUrl, telefonUrl } from "../data/contact";
+import { LEGAL_PAGES, legalUrl } from "../data/legal";
 
 // Sosyal medya ikonları (harici kütüphane yok — inline SVG, currentColor ile renk alır)
 const socialIcons = {
@@ -42,47 +48,76 @@ function SocialIcon({ name }) {
   );
 }
 
+// Site içi sayfalar (sabit sütun)
+const KESFET = [
+  { label: "Ana Sayfa", to: "/" },
+  { label: "Ürünler", to: "/urunler" },
+  { label: "İndirimdekiler", to: `/urunler?${INDIRIM_PARAM}=1` },
+  { label: "Sıkça Sorulanlar", to: "/sss" },
+  { label: "Hesabım", to: "/hesap" },
+];
+
+const ILETISIM_LINKLERI = [
+  { label: ILETISIM.email, href: emailUrl },
+  { label: ILETISIM.telefon, href: telefonUrl },
+  { label: ILETISIM.sehir, href: haritaUrl },
+];
+
+const SOSYAL_LINKLER = [
+  ...SOSYAL,
+  { name: "mail", label: "E-posta", href: emailUrl },
+];
+
+const YASAL_LINKLER = LEGAL_PAGES.map((p) => ({
+  label: p.title,
+  to: legalUrl(p.slug),
+}));
+
+const LINK_CLASS = "text-sm text-slate-500 transition-colors hover:text-brand";
+
+// Footer bağlantısı — `to` site içi rota (react-router), `href` dış adres
+// (mailto/tel/http). http adresleri yeni sekmede açılır.
+// Site içi tıklamada sayfa başa alınır: ScrollToTop yalnızca pathname
+// değişince çalışır; aynı sayfada yalnızca sorgu değişirse (ör. Ürünler'de
+// kategori linki) kullanıcı footer'da kalıp sonucu görmezdi.
+function FooterLink({ to, href, className = LINK_CLASS, children, ...rest }) {
+  if (to) {
+    return (
+      <Link to={to} onClick={() => window.scrollTo(0, 0)} className={className} {...rest}>
+        {children}
+      </Link>
+    );
+  }
+  const dis = href.startsWith("http");
+  return (
+    <a
+      href={href}
+      className={className}
+      {...(dis && { target: "_blank", rel: "noopener noreferrer" })}
+      {...rest}
+    >
+      {children}
+    </a>
+  );
+}
+
 export default function Footer() {
-  const columns = [
-    {
-      title: "Keşfet",
-      links: [
-        { label: "Ana Sayfa", href: "#" },
-        { label: "Ürünler", href: "#urunler" },
-        { label: "Hakkımızda", href: "#hakkimizda" },
-        { label: "Sıkça Sorulanlar", href: "#sss" },
-      ],
-    },
-    {
-      title: "Hizmetler",
-      links: [
-        { label: "3D Baskı", href: "#urunler" },
-        { label: "Özel Tasarım", href: "#urunler" },
-        { label: "Prototipleme", href: "#urunler" },
-      ],
-    },
-    {
-      title: "İletişim",
-      links: [
-        { label: "info@forge3d.com", href: "mailto:info@forge3d.com" },
-        { label: "+90 000 000 00 00", href: "tel:+900000000000" },
-        { label: "İstanbul, Türkiye", href: "#iletisim" },
-      ],
-    },
-  ];
-
-  const socials = [
-    { name: "instagram", href: "#", label: "Instagram" },
-    { name: "linkedin", href: "#", label: "LinkedIn" },
-    { name: "x", href: "#", label: "X" },
-    { name: "mail", href: "mailto:info@forge3d.com", label: "E-posta" },
-  ];
-
-  const legal = [
-    { label: "Gizlilik Politikası", href: "#" },
-    { label: "Kullanım Şartları", href: "#" },
-    { label: "Çerez Tercihleri", href: "#" },
-  ];
+  // Kategoriler ürün verisinden türetilir (mega menüyle aynı kaynak)
+  const { products } = useProducts();
+  const columns = useMemo(
+    () => [
+      { title: "Keşfet", links: KESFET },
+      {
+        title: "Kategoriler",
+        links: uniqueCategories(products).map((c) => ({
+          label: c,
+          to: kategoriUrl(c),
+        })),
+      },
+      { title: "İletişim", links: ILETISIM_LINKLERI },
+    ],
+    [products],
+  );
 
   const year = new Date().getFullYear();
 
@@ -98,12 +133,12 @@ export default function Footer() {
         <div className="grid gap-10 lg:grid-cols-12">
           {/* Marka */}
           <motion.div variants={fadeInUp} className="lg:col-span-4">
-            <a href="#" className="inline-flex items-center gap-2 text-lg font-bold tracking-wide text-slate-900">
+            <FooterLink to="/" className="inline-flex items-center gap-2 text-lg font-bold tracking-wide text-slate-900">
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-slate-200/60 text-sm font-semibold text-slate-700 ring-1 ring-slate-300/60 backdrop-blur">
                 F16
               </span>
               <span>FORGE</span>
-            </a>
+            </FooterLink>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-slate-500">
               <span className="block font-medium text-slate-900">
                 Detayları önemseyen üretim.
@@ -111,18 +146,21 @@ export default function Footer() {
               F-16 Fighting Falcon'a özel, yüksek hassasiyetli 3D baskı çözümleri.
             </p>
             <div className="mt-6 flex items-center gap-2.5">
-              {socials.map((s) => (
-                <motion.a
+              {SOSYAL_LINKLER.map((s) => (
+                <motion.div
                   key={s.name}
-                  href={s.href}
-                  aria-label={s.label}
-                  className="grid h-9 w-9 place-items-center rounded-lg bg-slate-50 text-slate-500 ring-1 ring-slate-200/80 transition-colors hover:bg-brand hover:text-white hover:ring-brand"
                   whileHover={{ y: -3, scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
                   transition={{ type: "spring", stiffness: 320, damping: 18 }}
                 >
-                  <SocialIcon name={s.name} />
-                </motion.a>
+                  <FooterLink
+                    href={s.href}
+                    aria-label={s.label}
+                    className="grid h-9 w-9 place-items-center rounded-lg bg-slate-50 text-slate-500 ring-1 ring-slate-200/80 transition-colors hover:bg-brand hover:text-white hover:ring-brand"
+                  >
+                    <SocialIcon name={s.name} />
+                  </FooterLink>
+                </motion.div>
               ))}
             </div>
           </motion.div>
@@ -135,14 +173,9 @@ export default function Footer() {
                   {col.title}
                 </h3>
                 <ul className="mt-4 space-y-3">
-                  {col.links.map((link) => (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="text-sm text-slate-500 transition-colors hover:text-brand"
-                      >
-                        {link.label}
-                      </a>
+                  {col.links.map(({ label, ...link }) => (
+                    <li key={label}>
+                      <FooterLink {...link}>{label}</FooterLink>
                     </li>
                   ))}
                 </ul>
@@ -159,15 +192,11 @@ export default function Footer() {
           <p className="text-sm text-slate-400">
             © {year} FORGE. Tüm hakları saklıdır.
           </p>
-          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            {legal.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="text-sm text-slate-500 transition-colors hover:text-brand"
-              >
-                {item.label}
-              </a>
+          <nav aria-label="Yasal" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {YASAL_LINKLER.map(({ label, ...link }) => (
+              <FooterLink key={label} {...link}>
+                {label}
+              </FooterLink>
             ))}
           </nav>
         </motion.div>

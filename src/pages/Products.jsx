@@ -8,7 +8,13 @@ import ProductGridCard from "../components/ProductGridCard";
 import { useProducts } from "../hooks/useProducts";
 // Fiyat aralıkları ve sıralama seçenekleri — Header'daki mega menü de aynı
 // listeyi kullandığı için ortak dosyada duruyor.
-import { PRICE_RANGES, SORT_OPTIONS, INDIRIM_PARAM } from "../data/filters";
+import {
+  PRICE_RANGES,
+  SORT_OPTIONS,
+  INDIRIM_PARAM,
+  KATEGORI_PARAM,
+  uniqueCategories,
+} from "../data/filters";
 import { isDiscounted, discountPercent } from "../utils/discount";
 import urunlerHeader from "../assets/urunler_anasayfa.jpeg";
 import indirimHeader from "../assets/indirim.jpeg";
@@ -35,7 +41,7 @@ export default function ProductsPage() {
   const [searchParams] = useSearchParams();
   const indirimliMod = searchParams.get(INDIRIM_PARAM) === "1";
   useEffect(() => {
-    const kategori = searchParams.get("kategori");
+    const kategori = searchParams.get(KATEGORI_PARAM);
     const renk = searchParams.get("renk");
     const fiyat = searchParams.get("fiyat");
     const sirala = searchParams.get("sirala");
@@ -55,10 +61,7 @@ export default function ProductsPage() {
   }, [searchParams]);
 
   // Filtre seçenekleri veriden türetilir (backend değişse de otomatik güncel)
-  const categories = useMemo(
-    () => [...new Set(products.map((p) => p.category))],
-    [products],
-  );
+  const categories = useMemo(() => uniqueCategories(products), [products]);
   const colorOptions = useMemo(() => {
     const m = new Map();
     products.forEach((p) =>

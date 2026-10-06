@@ -14,6 +14,17 @@ export const PRICE_RANGES = [
 // paylaşır: /urunler?indirim=1 → "İndirimli" filtresi açık gelir.
 export const INDIRIM_PARAM = "indirim";
 
+// Kategori sorgu anahtarı: /urunler?kategori=… → o kategori filtresi açık gelir.
+// Kategori kartları, mega menü ve footer aynı adresi buradan üretir.
+export const KATEGORI_PARAM = "kategori";
+export const kategoriUrl = (category) =>
+  `/urunler?${KATEGORI_PARAM}=${encodeURIComponent(category)}`;
+
+// Ürün listesindeki kategoriler — veri sırası korunarak tekilleştirilir
+export const uniqueCategories = (products) => [
+  ...new Set(products.map((p) => p.category)),
+];
+
 // Sıralama seçenekleri
 export const SORT_OPTIONS = [
   { id: "onerilen", label: "Önerilen" },

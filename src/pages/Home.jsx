@@ -155,7 +155,11 @@ export default function Home() {
       <FeaturedMissile />
 
       {/* İkinci öne çıkan ürün — aynı galeri, farklı görseller; boşluksuz hemen altta */}
-      <FeaturedMissile id="ikinci-urun" acilar={IKINCI_URUN_ACILARI} />
+      <FeaturedMissile
+        id="ikinci-urun"
+        acilar={IKINCI_URUN_ACILARI}
+        urunUrl="/urunler/f16-keychain"
+      />
 
       {/* Müşteri yorumları — şimdilik gizli; tekrar açmak için `hidden` kaldırılmalı */}
       <div hidden>

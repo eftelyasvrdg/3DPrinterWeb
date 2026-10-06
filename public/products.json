@@ -1,63 +1,61 @@
 [
   {
     "id": "f16-scale-148",
-    "name": "F-16 1:48 Ölçek Model",
+    "name": "Füze Kalem — Metalik Seri",
     "category": "Ölçek Model",
-    "material": "Reçine · Elde boyalı",
-    "description": "Gerçek F-16 hatlarını birebir yansıtan, koleksiyonluk detaylı ölçek model.",
-    "price": 1299.9,
+    "material": "Reçine · Metalik boya",
+    "description": "Kanatçık ve gövde detaylarıyla gerçek bir füzeden ölçeklenmiş, metalik görünümlü tükenmez kalem. Masada hem yazı aracı hem koleksiyon parçası.",
+    "price": 649.9,
     "isNew": true,
     "colors": [
-      { "name": "Antrasit", "hex": "#3a3f45" },
+      { "name": "Titanyum Gri", "hex": "#8a8d90" },
       { "name": "Gümüş", "hex": "#c0c4c9" },
-      { "name": "Camo Yeşil", "hex": "#4a5d3a" }
+      { "name": "Antrasit", "hex": "#3a3f45" }
     ],
     "image": ""
   },
   {
     "id": "f16-cockpit",
-    "name": "F-16 Kokpit Replikası",
-    "category": "Replika",
-    "material": "PLA+ · Modüler",
-    "description": "Gösterge paneli ve kanopi detaylarıyla masaüstü kokpit replikası.",
-    "price": 2359.9,
-    "oldPrice": 2949.9,
+    "name": "Füze Kalem ve Kuyruk Standı",
+    "category": "Aksesuar",
+    "material": "PLA+ · Tükenmez kalem içi",
+    "description": "Turuncu ve kahverengi bant detaylı füze gövdeli tükenmez kalem. Füze kuyruğu formundaki siyah standı sayesinde masada dik olarak sergilenir.",
+    "price": 449.9,
+    "oldPrice": 549.9,
     "isNew": false,
     "colors": [
-      { "name": "Antrasit", "hex": "#3a3f45" },
+      { "name": "Füze Grisi", "hex": "#a3a7ab" },
       { "name": "Siyah", "hex": "#1a1a1a" }
     ],
     "image": ""
   },
   {
     "id": "f16-desk-metal",
-    "name": "F-16 Masaüstü Model — Metalik",
+    "name": "Pilot Ceketi Kalemlik",
     "category": "Masaüstü",
-    "material": "PLA · Metalik kaplama",
-    "description": "Metalik kaplamalı, stand üzerinde sergilenen şık masaüstü modeli.",
-    "price": 1899.9,
+    "material": "PLA · Mat doku",
+    "description": "Kürk yakası, filo armalı göğüs yaması ve fermuar detaylarıyla klasik pilot ceketi formunda kalemlik. Kalem, fırça ya da küçük bir sukulent için ideal.",
+    "price": 389.9,
     "isNew": true,
     "colors": [
-      { "name": "Gümüş", "hex": "#c0c4c9" },
-      { "name": "Metalik Gri", "hex": "#8a9199" },
+      { "name": "Deri Kahve", "hex": "#94664a" },
+      { "name": "Haki", "hex": "#5f6447" },
       { "name": "Antrasit", "hex": "#3a3f45" }
     ],
     "image": ""
   },
   {
     "id": "f16-keychain",
-    "name": "F-16 Anahtarlık Seti",
-    "category": "Aksesuar",
-    "material": "PETG · Dayanıklı",
-    "description": "Günlük kullanıma uygun, hafif ve dayanıklı mini F-16 anahtarlıkları.",
-    "price": 249.9,
-    "oldPrice": 329.9,
+    "name": "F-16 Uçuş Kumandası Replikası",
+    "category": "Replika",
+    "material": "PETG · Metal görünümlü taban",
+    "description": "Tetik, kırmızı silah butonu ve başparmak düğmeleriyle F-16 yan kumanda kolunun birebir replikası. Tırtıklı gümüş tabanı üzerinde masaüstü sergileme parçası.",
+    "price": 2899.9,
+    "oldPrice": 3399.9,
     "isNew": false,
     "colors": [
-      { "name": "Siyah", "hex": "#1a1a1a" },
-      { "name": "Kırmızı", "hex": "#8c2f2f" },
-      { "name": "Lacivert", "hex": "#1e2a44" },
-      { "name": "Beyaz", "hex": "#f2f2f0" }
+      { "name": "Mat Siyah", "hex": "#1a1a1a" },
+      { "name": "Gümüş", "hex": "#c0c4c9" }
     ],
     "image": ""
   },

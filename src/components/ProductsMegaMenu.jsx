@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useProducts } from "../hooks/useProducts";
+import { kategoriUrl, uniqueCategories } from "../data/filters";
 import urunlerHeader2 from "../assets/urunler_header2.jpg";
 
 // Header'daki "Ürünler" sekmesinin üzerine gelince açılan geniş menü.
@@ -50,10 +51,7 @@ export default function ProductsMegaMenu({ open, onNavigate }) {
   const { products } = useProducts();
 
   // Kategoriler — veri sırasını koruyarak tekilleştir
-  const categories = useMemo(
-    () => [...new Set(products.map((p) => p.category))],
-    [products],
-  );
+  const categories = useMemo(() => uniqueCategories(products), [products]);
 
   // Renkler — ad → hex eşlemesi (ilk görülen hex kullanılır)
   const colors = useMemo(() => {
@@ -94,7 +92,7 @@ export default function ProductsMegaMenu({ open, onNavigate }) {
                 {categories.map((c) => (
                   <MenuLink
                     key={c}
-                    to={q("kategori", c)}
+                    to={kategoriUrl(c)}
                     label={c}
                     onNavigate={onNavigate}
                   />

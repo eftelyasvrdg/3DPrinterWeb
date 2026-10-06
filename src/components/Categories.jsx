@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { fadeInUp, staggerContainerTight, viewport } from "../motion";
+import { kategoriUrl } from "../data/filters";
 import kalem1 from "../assets/pens/kalem1.png";
 
 // Kategori kartları — hero'nun hemen altında, dört sütunlu, kenardan
@@ -47,7 +48,7 @@ export default function Categories() {
         {CATEGORIES.map(({ label, category, image, tone }) => (
           <motion.div key={category} variants={fadeInUp}>
             <Link
-              to={`/urunler?kategori=${encodeURIComponent(category)}`}
+              to={kategoriUrl(category)}
               className="block"
             >
               {/* Görsel alanı — gerçek fotoğraf varsa o, yoksa düz renk blok */}
