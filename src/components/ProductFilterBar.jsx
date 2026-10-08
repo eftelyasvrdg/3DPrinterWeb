@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 
 // Minimal filtre çubuğu — referans görseldeki gibi sade "etiket + ok" dropdown'ları:
 //   Kategori · Renk · Fiyat · Sırala
-// Kategori ve Renk çoklu seçim, Fiyat ve Sırala tekli seçimdir.
+// Kategori, Renk ve Fiyat çoklu seçim, Sırala tekli seçimdir.
 // Kontrollü bileşen: durumu Products sayfası tutar (filters + onChange).
 
 // Aşağı bakan ok — açıkken 180° döner
@@ -24,50 +26,186 @@ function Chevron({ open }) {
   );
 }
 
+// Mobilde (sm altı) açılır menü küçük bir kutu yerine alttan kayan tam
+// genişlik panel (bottom sheet) olur — dar ekranda taşmaz, parmakla rahat
+// seçilir. Satırlardaki "py-3 sm:py-1.5" gibi sınıflar bu yüzden: sheet
+// yalnızca mobilde, kutu yalnızca sm ve üstünde görünür.
+const MOBIL_SORGU = "(max-width: 39.98rem)";
+
+// Uzun listeler (ör. çok sayıda renk) belli bir yükseklikten sonra kendi
+// içinde kayar. Yükseklik (className'deki max-h) ~yarım satır fazlasıyla
+// seçildi: alttaki satırın yarısı görünür. Aşağıda daha fazla satır varken
+// alt kenar beyaza solar; sona gelince solma kaybolur — ikisi birlikte
+// "kaydırılabilir" ipucu verir.
+// Masaüstü satırı ~32px → 7,5 satır; mobil panel satırı ~52px → ~6,6 satır.
+// overscroll-contain: liste sonuna gelince kaydırma arkadaki sayfaya geçmez.
+function KaydirmaliListe({ className = "", children }) {
+  const ref = useRef(null);
+  const [altVar, setAltVar] = useState(false);
+
+  const guncelle = () => {
+    const el = ref.current;
+    if (!el) return;
+    setAltVar(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+  };
+
+  // Her render sonrası (ör. liste içeriği değişince) yeniden ölç; değer
+  // aynıysa React yeniden render etmez.
+  useEffect(guncelle);
+
+  return (
+    <div className="relative min-h-0">
+      <div
+        ref={ref}
+        onScroll={guncelle}
+        className={`overflow-y-auto overscroll-contain ${className}`}
+      >
+        {children}
+      </div>
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t from-white to-transparent"
+        initial={false}
+        animate={{ opacity: altVar ? 1 : 0 }}
+        transition={{ duration: 0.2 }}
+      />
+    </div>
+  );
+}
+
 // Tek bir dropdown — kendi açık/kapalı durumu + dışa tıklayınca kapanma
 function Dropdown({ label, count = 0, align = "left", children }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  // Mobil panel body'ye portal ile basılır (filtre çubuğunun backdrop-blur'lu
+  // sticky kapsayıcısı fixed konumu bozardı); dışa tıklama kontrolü onu da
+  // "içeri" saymalı.
+  const sheetRef = useRef(null);
+  const mobil = useMediaQuery(MOBIL_SORGU);
 
   useEffect(() => {
     function onDown(e) {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (ref.current?.contains(e.target) || sheetRef.current?.contains(e.target)) return;
+      setOpen(false);
     }
     if (open) document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
+
+  // Mobil panel açıkken: Esc ile kapat + arkadaki sayfa kaymasın
+  useEffect(() => {
+    if (!open || !mobil) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const eskiOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = eskiOverflow;
+    };
+  }, [open, mobil]);
 
   return (
     <div ref={ref} className="relative">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1.5 py-1 text-sm font-medium text-slate-700 transition-colors hover:text-brand"
+        aria-expanded={open}
+        className="flex min-h-11 items-center gap-1.5 py-1 text-sm font-medium text-slate-700 transition-colors hover:text-highlight sm:min-h-0"
       >
         {label}
         {count > 0 && (
-          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-semibold text-white">
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-highlight px-1 text-[11px] font-semibold text-white">
             {count}
           </span>
         )}
         <Chevron open={open} />
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.15 }}
-            className={`absolute z-30 mt-3 min-w-56 rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-200 ${
-              align === "right" ? "right-0" : "left-0"
-            }`}
-          >
-            {children}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {mobil ? (
+        createPortal(
+          <AnimatePresence>
+            {open && (
+              <>
+                <motion.div
+                  key="backdrop"
+                  className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                />
+                <motion.div
+                  key="sheet"
+                  ref={sheetRef}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={label}
+                  className="fixed inset-x-0 bottom-0 z-50 flex max-h-[75svh] flex-col rounded-t-2xl bg-white font-franklin shadow-2xl"
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  exit={{ y: "100%" }}
+                  transition={{ type: "spring", stiffness: 380, damping: 40 }}
+                >
+                  <div className="flex items-center justify-between border-b border-slate-200 py-2 pl-6 pr-3">
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-900">
+                      {label}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setOpen(false)}
+                      aria-label="Kapat"
+                      className="grid h-11 w-11 place-items-center rounded-full text-slate-500 transition-colors hover:bg-slate-900/5 hover:text-slate-900"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-5 w-5"
+                        aria-hidden="true"
+                      >
+                        <path d="M18 6 6 18M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                  <KaydirmaliListe className="max-h-88 px-6 py-2">{children}</KaydirmaliListe>
+                  <div className="border-t border-slate-200 px-6 py-4">
+                    <button
+                      type="button"
+                      onClick={() => setOpen(false)}
+                      className="min-h-12 w-full bg-slate-900 text-sm font-semibold uppercase tracking-[0.15em] text-white"
+                    >
+                      Tamam
+                    </button>
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )
+      ) : (
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.15 }}
+              className={`absolute z-30 mt-3 min-w-56 rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-200 ${
+                align === "right" ? "right-0" : "left-0"
+              }`}
+            >
+              <KaydirmaliListe className="max-h-60">{children}</KaydirmaliListe>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      )}
     </div>
   );
 }
@@ -123,10 +261,10 @@ function ViewToggle({ view, onViewChange }) {
 // Özel onay kutusu satırı (kategori listesi)
 function CheckRow({ label, checked, onChange }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 py-1.5 text-sm text-slate-700">
+    <label className="flex cursor-pointer items-center gap-2.5 py-3 text-base text-slate-700 sm:py-1.5 sm:text-sm">
       <span
         className={`grid h-4 w-4 place-items-center rounded border transition-colors ${
-          checked ? "border-brand bg-brand text-white" : "border-slate-300 bg-white"
+          checked ? "border-highlight bg-highlight text-white" : "border-slate-300 bg-white"
         }`}
       >
         {checked && (
@@ -167,8 +305,16 @@ export default function ProductFilterBar({
         : [...f.colors, name],
     }));
 
+  const togglePrice = (id) =>
+    onChange((f) => ({
+      ...f,
+      priceIds: f.priceIds.includes(id)
+        ? f.priceIds.filter((x) => x !== id)
+        : [...f.priceIds, id],
+    }));
+
   const activeCount =
-    filters.cats.length + filters.colors.length + (filters.priceId ? 1 : 0);
+    filters.cats.length + filters.colors.length + filters.priceIds.length;
 
   // onlyDiscount bir filtre çubuğu seçeneği değil, sayfanın kipidir
   // (Header'daki "İndirim" sekmesi açar) — "Temizle" onu sıfırlamaz.
@@ -176,7 +322,7 @@ export default function ProductFilterBar({
     onChange((f) => ({
       cats: [],
       colors: [],
-      priceId: null,
+      priceIds: [],
       onlyDiscount: f.onlyDiscount,
       sort: f.sort,
     }));
@@ -210,13 +356,13 @@ export default function ProductFilterBar({
                 key={c.name}
                 type="button"
                 onClick={() => toggleColor(c.name)}
-                className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition-colors ${
-                  checked ? "bg-brand/10 text-brand" : "text-slate-700 hover:bg-slate-50"
+                className={`flex items-center gap-2.5 rounded-lg px-2 py-3 text-base transition-colors sm:py-1.5 sm:text-sm ${
+                  checked ? "bg-highlight-light font-medium text-slate-900" : "text-slate-700 hover:bg-slate-50"
                 }`}
               >
                 <span
                   className={`size-5 rounded-full ring-1 ${
-                    checked ? "ring-2 ring-brand" : "ring-black/10"
+                    checked ? "ring-2 ring-highlight" : "ring-black/10"
                   }`}
                   style={{ backgroundColor: c.hex }}
                 />
@@ -228,28 +374,22 @@ export default function ProductFilterBar({
       </Dropdown>
 
       {/* Fiyat */}
-      <Dropdown label="Fiyat" count={filters.priceId ? 1 : 0}>
+      {/* Fiyat — çoklu seçim: seçilen aralıklardan herhangi birine uyan ürünler */}
+      <Dropdown label="Fiyat" count={filters.priceIds.length}>
         <div className="flex flex-col">
           {priceRanges.map((r) => (
-            <label
+            <CheckRow
               key={r.id}
-              className="flex cursor-pointer items-center gap-2.5 py-1.5 text-sm text-slate-700"
-            >
-              <input
-                type="radio"
-                name="price"
-                className="h-4 w-4 accent-brand"
-                checked={filters.priceId === r.id}
-                onChange={() => onChange((f) => ({ ...f, priceId: r.id }))}
-              />
-              {r.label}
-            </label>
+              label={r.label}
+              checked={filters.priceIds.includes(r.id)}
+              onChange={() => togglePrice(r.id)}
+            />
           ))}
-          {filters.priceId && (
+          {filters.priceIds.length > 0 && (
             <button
               type="button"
-              onClick={() => onChange((f) => ({ ...f, priceId: null }))}
-              className="mt-2 text-left text-xs text-slate-400 hover:text-brand"
+              onClick={() => onChange((f) => ({ ...f, priceIds: [] }))}
+              className="mt-2 min-h-11 text-left text-sm text-slate-400 hover:text-highlight sm:min-h-0 sm:text-xs"
             >
               Fiyat filtresini temizle
             </button>
@@ -264,7 +404,7 @@ export default function ProductFilterBar({
           <button
             type="button"
             onClick={clearAll}
-            className="text-sm text-slate-400 transition-colors hover:text-brand"
+            className="min-h-11 text-sm text-slate-400 transition-colors hover:text-highlight sm:min-h-0"
           >
             Temizle
           </button>
@@ -277,12 +417,12 @@ export default function ProductFilterBar({
             {sortOptions.map((s) => (
               <label
                 key={s.id}
-                className="flex cursor-pointer items-center gap-2.5 py-1.5 text-sm text-slate-700"
+                className="flex cursor-pointer items-center gap-2.5 py-3 text-base text-slate-700 sm:py-1.5 sm:text-sm"
               >
                 <input
                   type="radio"
                   name="sort"
-                  className="h-4 w-4 accent-brand"
+                  className="h-4 w-4 accent-highlight"
                   checked={filters.sort === s.id}
                   onChange={() => onChange((f) => ({ ...f, sort: s.id }))}
                 />

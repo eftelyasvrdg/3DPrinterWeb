@@ -2,7 +2,7 @@
 // Hem Ürünler sayfası hem de Header'daki mega menü aynı listeyi kullanır ki
 // menüden gelen linkler (?fiyat=500-1500) sayfadaki filtreyle birebir eşleşsin.
 
-// Fiyat aralıkları — tekli seçim (min/max sınırları TL)
+// Fiyat aralıkları — çoklu seçim (min/max sınırları TL)
 export const PRICE_RANGES = [
   { id: "0-500", label: "0 – 500 TL", min: null, max: 500 },
   { id: "500-1500", label: "500 – 1.500 TL", min: 500, max: 1500 },

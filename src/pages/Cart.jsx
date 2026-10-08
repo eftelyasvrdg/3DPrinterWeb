@@ -83,7 +83,7 @@ export default function CartPage() {
     <div className="min-h-screen bg-white font-franklin">
       <Header light />
 
-      <main className="pb-24 pt-32">
+      <main className="pb-24 pt-28 sm:pt-32">
         <div className="mx-auto max-w-6xl px-6">
           <Link
             to="/urunler"

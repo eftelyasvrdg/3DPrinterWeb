@@ -55,14 +55,14 @@ export default function ProductGridCard({ product }) {
 
           {/* YENİ rozeti — ince çerçeveli beyaz pill */}
           {product.isNew && (
-            <span className="absolute left-3 top-3 rounded-md border border-slate-300 bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-700 backdrop-blur">
+            <span className="absolute left-3 top-3 rounded-md border border-slate-300 bg-white/90 px-2.5 py-1 text-xs sm:text-[11px] font-semibold uppercase tracking-wide text-slate-700 backdrop-blur">
               Yeni
             </span>
           )}
 
           {/* İndirim rozeti — koyu dolgu, sağ üstte */}
           {indirimli && (
-            <span className="absolute right-3 top-3 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+            <span className="absolute right-3 top-3 rounded-md bg-slate-900 px-2.5 py-1 text-xs sm:text-[11px] font-semibold uppercase tracking-wide text-white">
               %{discountPercent(product)}
             </span>
           )}

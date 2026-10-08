@@ -162,7 +162,8 @@ function BosSepet({ onNavigate }) {
                     )}
 
                     {/* Görselin üstünde beliren sepete ekle — kart Link
-                        içinde olduğu için tıklama gezinmeyi tetiklemesin */}
+                        içinde olduğu için tıklama gezinmeyi tetiklemesin.
+                        Dokunmatik ekranda hover olmadığından hep görünür. */}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -175,7 +176,7 @@ function BosSepet({ onNavigate }) {
                           image: gallery[0],
                         });
                       }}
-                      className="pointer-events-none absolute inset-x-0 bottom-0 cursor-pointer bg-white py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-black opacity-0 transition-opacity duration-300 focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 cursor-pointer bg-white py-2 text-xs font-semibold sm:text-[10px] uppercase tracking-[0.12em] text-black opacity-0 transition-opacity duration-300 focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100"
                     >
                       Sepete Ekle
                     </button>

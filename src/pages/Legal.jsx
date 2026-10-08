@@ -19,7 +19,7 @@ export default function LegalPage() {
       <motion.main
         // slug değişince (footer'dan başka bir yasal sayfaya geçiş) animasyon yeniden oynar
         key={slug}
-        className="mx-auto max-w-3xl px-6 pb-24 pt-32"
+        className="mx-auto max-w-3xl px-6 pb-24 pt-28 sm:pt-32"
         variants={staggerContainer}
         initial="hidden"
         animate="show"

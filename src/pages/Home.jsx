@@ -56,8 +56,9 @@ function smoothScrollToId(id, duration = 950) {
 export default function Home() {
   return (
     <div className="bg-white">
-      {/* HERO — ilk ekranı tamamen kaplar (yükseklik sabit = tam ekran) */}
-      <section className="relative h-[calc(100vh-var(--duyuru-h))] w-full overflow-hidden">
+      {/* HERO — ilk ekranı tamamen kaplar (yükseklik sabit = tam ekran).
+          svh: mobilde adres çubuğu açıkken de ekrana tam sığar. */}
+      <section className="relative h-[calc(100svh-var(--duyuru-h))] w-full overflow-hidden">
         {/* Arka plan görseli: genişliği tam sığar, object-cover ile net */}
         <img
           src={f16Main}

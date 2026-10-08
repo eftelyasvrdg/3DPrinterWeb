@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { fadeInLeft, viewport } from "../motion";
@@ -26,6 +26,16 @@ export default function FeaturedMissile({
 }) {
   const [aktif, setAktif] = useState(0);
 
+  // Dokunmatik ekranda (hover yok) bölgelerin üzerine gelinemez; açılar
+  // kendiliğinden sırayla döner. "Hareket azalt" tercihinde dönmez.
+  useEffect(() => {
+    const hoverYok = window.matchMedia("(hover: none)").matches;
+    const azalt = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!hoverYok || azalt || acilar.length < 2) return;
+    const t = setInterval(() => setAktif((n) => (n + 1) % acilar.length), 3000);
+    return () => clearInterval(t);
+  }, [acilar.length]);
+
   return (
     <section
       id={id}
@@ -38,10 +48,10 @@ export default function FeaturedMissile({
         whileInView="show"
         viewport={viewport}
         // Ekranı header hariç baştan sona kaplasın: 100svh eksi header
-        // yüksekliği (~112px = 32px duyuru şeridi + py-5 × 2 + 40px ikon
-        // satırı). svh sayesinde mobilde tarayıcı çubuğu açıkken de taşma
-        // olmaz; çok kısa ekranlarda 480px taban korunur.
-        className="relative h-[calc(100svh-112px)] min-h-120 overflow-hidden bg-[#2b2e2b]"
+        // yüksekliği (--header-h, bkz. index.css). svh sayesinde mobilde
+        // tarayıcı çubuğu açıkken de taşma olmaz; çok kısa ekranlarda 480px
+        // taban korunur.
+        className="relative h-[calc(100svh-var(--header-h))] min-h-120 overflow-hidden bg-[#2b2e2b]"
       >
         {/* Üç görsel üst üste; aktif olan opacity ile öne çıkar (crossfade) */}
         {acilar.map((aci, i) => (

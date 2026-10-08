@@ -40,6 +40,14 @@
   --color-brand-light: #7fb3a0;
   --color-brand-dark: #2f6152;
 
+  /* Seçim vurgusu (ürün filtreleri) — Kullanım: bg-highlight, ring-highlight,
+     accent-highlight, bg-highlight-light …
+     highlight: sayı rozeti, onay kutusu, halka (koyu, okunaklı mavi-gri)
+     highlight-light: seçili satırın zemini — highlight'ın beyazla açılmış hali;
+     highlight değişirse kendiliğinden uyar (%35 → daha koyu için artır) */
+  --color-highlight: #6f8faf;
+  --color-highlight-light: color-mix(in srgb, var(--color-highlight) 35%, white);
+
   /* Site paleti — Kullanım: bg-platinum, text-sage, bg-cream, bg-almond ... */
   --color-platinum: #e5e4e2;
   --color-sage: #5f8575;
@@ -84,6 +92,16 @@ html {
    üst boşluk verilir ki hero görseli şeridin arkasında kalıp kırpılmasın. */
 :root {
   --duyuru-h: 2rem; /* Header'daki DuyuruSeridi yüksekliği (h-8) */
+  /* Header'ın toplam yüksekliği: şerit (32px) + ikon satırı (40px) + dikey
+     boşluk. Mobilde py-3 (24px) → 96px, sm ve üstünde py-5 (40px) → 112px.
+     "Ekranı header hariç kapla" hesapları bunu kullanır:
+     h-[calc(100svh-var(--header-h))] */
+  --header-h: 6rem;
+}
+@media (min-width: 40rem) {
+  :root {
+    --header-h: 7rem;
+  }
 }
 body {
   padding-top: var(--duyuru-h);

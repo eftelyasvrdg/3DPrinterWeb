@@ -128,6 +128,8 @@ function Icon({ name, className = "h-4 w-4" }) {
 }
 
 // Tutarlı, ince çerçeveli form alanı — ürün detayındaki input diliyle aynı.
+// Mobilde yazı 16px (text-base): daha küçük olursa iOS Safari odaklanınca
+// sayfayı otomatik yakınlaştırır.
 function Alan({ label, ...props }) {
   return (
     <label className="block">
@@ -136,7 +138,7 @@ function Alan({ label, ...props }) {
       </span>
       <input
         {...props}
-        className="mt-2 h-11 w-full border border-slate-200 px-3.5 text-sm text-slate-900 outline-none transition-colors focus:border-slate-900"
+        className="mt-2 h-11 w-full border border-slate-200 px-3.5 text-base text-slate-900 outline-none transition-colors focus:border-slate-900 sm:text-sm"
       />
     </label>
   );
@@ -154,7 +156,7 @@ function SifreAlani({ label, ...props }) {
         <input
           {...props}
           type={goster ? "text" : "password"}
-          className="h-full w-full bg-transparent px-3.5 text-sm text-slate-900 outline-none"
+          className="h-full w-full bg-transparent px-3.5 text-base text-slate-900 outline-none sm:text-sm"
         />
         <button
           type="button"
@@ -285,7 +287,7 @@ function GirisEkrani({ onGiris, disHata = "" }) {
             type="button"
             onClick={() => modDegistir(s.id)}
             className={
-              "relative pb-3.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors " +
+              "relative pb-3.5 text-xs sm:text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors " +
               (mod === s.id ? "text-slate-900" : "text-slate-400 hover:text-slate-700")
             }
           >
@@ -703,21 +705,21 @@ export default function AccountPage() {
       <div className="min-h-screen bg-white font-franklin">
         {/* Beyaz zeminli header — sayfa onun altından başlar */}
         <Header solid />
-        {/* pt-20: header 112px; body zaten duyuru şeridi kadar (32px)
-            aşağıdan başlıyor, kalan 80px burada verilir. */}
-        <main className="pt-20">
+        {/* Üst boşluk = header − duyuru şeridi: body zaten şerit kadar
+            aşağıdan başlıyor, kalanı burada verilir. */}
+        <main className="pt-[calc(var(--header-h)-var(--duyuru-h))]">
           {/* Kapsayıcı/çerçeve olmadan doğrudan sayfada — görsel tam
               genişlikte, sayfanın kendisiymiş gibi akar. */}
           <motion.div
             variants={fadeInUp}
             initial="hidden"
             animate="show"
-            className="grid md:min-h-[calc(100svh-112px)] md:grid-cols-2"
+            className="grid md:min-h-[calc(100svh-var(--header-h))] md:grid-cols-2"
           >
             {/* Sol — marka görseli. md ve üstünde header hariç ekran
                 yüksekliğinde SABİT kalır: Giriş Yap / Kayıt Ol arasında form
                 uzunluğu değişse de görsel büyüyüp küçülmez. */}
-            <div className="relative h-64 sm:h-80 md:h-[calc(100svh-112px)]">
+            <div className="relative h-64 sm:h-80 md:h-[calc(100svh-var(--header-h))]">
               <img
                 src={girisGorseli}
                 alt=""
@@ -748,7 +750,7 @@ export default function AccountPage() {
     <div className="min-h-screen bg-white font-franklin">
       <Header light />
 
-      <main className="pb-24 pt-32">
+      <main className="pb-24 pt-28 sm:pt-32">
         <div className="mx-auto max-w-6xl px-6">
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 md:text-3xl">
             Hesabım

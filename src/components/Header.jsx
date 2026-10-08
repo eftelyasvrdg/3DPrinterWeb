@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import ProductsMegaMenu from "./ProductsMegaMenu";
+import MobileMenu from "./MobileMenu";
 import { useCart } from "../context/CartContext";
 import { UCRETSIZ_KARGO_LIMITI } from "../utils/shipping";
 // Ürünler sayfasındaki "İndirimli" filtresini açan sorgu anahtarı
@@ -27,6 +28,7 @@ const icons = {
       <path d="M4 20a8 8 0 0 1 16 0" />
     </>
   ),
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 };
 
 // Header'ın en üstündeki ince beyaz şeritte sırayla dönen duyurular.
@@ -142,10 +144,15 @@ export default function Header({ light = false, solid = false }) {
   const [megaOpen, setMegaOpen] = useState(false);
   const [megaMounted, setMegaMounted] = useState(false);
 
-  // Sayfa değişince menü kapansın
+  // Mobil menü (hamburger) paneli açık mı?
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
+
+  // Sayfa değişince menüler kapansın
   useEffect(() => {
     setMegaOpen(false);
-  }, [pathname]);
+    setMobileOpen(false);
+  }, [pathname, search]);
 
   // Esc ile kapat
   useEffect(() => {
@@ -221,134 +228,164 @@ export default function Header({ light = false, solid = false }) {
   const iconBtnActive = "bg-slate-900 text-white shadow-sm ring-1 ring-slate-900/10";
 
   return (
-    <motion.header
-      className={
-        "fixed inset-x-0 top-0 z-20 font-franklin transition-colors duration-300 " +
-        headerBg
-      }
-      // Aşağı scroll'da yukarı kayarak gizlen, yukarı scroll'da geri gel
-      animate={{ y: hidden ? "-100%" : "0%" }}
-      transition={{ type: "spring", stiffness: 400, damping: 40 }}
-      // Fare header + açılan panel alanından çıkınca mega menü kapanır
-      onMouseLeave={() => setMegaOpen(false)}
-    >
-      {/* En üstte ince beyaz duyuru şeridi */}
-      <DuyuruSeridi />
+    <>
+      <motion.header
+        className={
+          "fixed inset-x-0 top-0 z-20 font-franklin transition-colors duration-300 " +
+          headerBg
+        }
+        // Aşağı scroll'da yukarı kayarak gizlen, yukarı scroll'da geri gel
+        animate={{ y: hidden ? "-100%" : "0%" }}
+        transition={{ type: "spring", stiffness: 400, damping: 40 }}
+        // Fare header + açılan panel alanından çıkınca mega menü kapanır
+        onMouseLeave={() => setMegaOpen(false)}
+      >
+        {/* En üstte ince beyaz duyuru şeridi */}
+        <DuyuruSeridi />
 
-      {/* Tam genişlik: menü en solda, logo ekranın tam ortasında, ikonlar en sağda */}
-      <div className="relative flex w-full items-center justify-between py-5 pl-2 pr-2 sm:pl-3 sm:pr-3">
-        {/* Logo — absolute ile başlıkta tam ortada durur (sol menü / sağ
-            ikonlar farklı genişlikte olduğu için akışta ortalanamıyor) */}
-        <Link
-          to="/"
-          className={
-            "absolute left-1/2 -translate-x-1/2 flex items-center gap-2 text-xl font-bold tracking-wide " +
-            logoText
-          }
-        >
-          <span className={"grid h-9 w-9 place-items-center rounded-lg " + logoBadge}>
-            F16
-          </span>
-          <span>FORGE</span>
-        </Link>
+        {/* Tam genişlik: menü en solda, logo ekranın tam ortasında, ikonlar en sağda.
+            Mobilde dikey boşluk daha az (py-3) — yükseklik index.css'teki
+            --header-h ile eşleşmeli. */}
+        <div className="relative flex w-full items-center justify-between py-3 pl-2 pr-2 sm:py-5 sm:pl-3 sm:pr-3">
+          {/* Logo — absolute ile başlıkta tam ortada durur (sol menü / sağ
+              ikonlar farklı genişlikte olduğu için akışta ortalanamıyor) */}
+          <Link
+            to="/"
+            className={
+              "absolute left-1/2 -translate-x-1/2 flex items-center gap-2 text-xl font-bold tracking-wide " +
+              logoText
+            }
+          >
+            <span className={"grid h-9 w-9 place-items-center rounded-lg " + logoBadge}>
+              F16
+            </span>
+            <span>FORGE</span>
+          </Link>
 
-        {/* Sol menü — tıklanan öğenin altı çizili olur */}
-        <nav className="hidden items-center gap-1.5 md:flex">
-          {nav.map((item, i) => {
-            const isActive = active === i;
-            const className =
-              "relative px-3 py-2 text-sm font-semibold transition-colors " +
-              (isActive ? navActive : navInactive);
-            // Alt çizgi: layoutId sayesinde sekmeler arasında kayarak geçer
-            const underline = isActive && (
-              <motion.span
-                layoutId="nav-underline"
-                className={
-                  "absolute inset-x-3 bottom-1 h-0.5 rounded-full " + navUnderline
-                }
-                transition={{ type: "spring", stiffness: 400, damping: 32 }}
-              />
-            );
-            const motionProps = {
-              onClick: () => setActive(i),
-              // Ürünler'e gelince mega menü açılır, diğer sekmelerde kapanır
-              onMouseEnter: () => {
-                if (item.mega) setMegaMounted(true);
-                setMegaOpen(Boolean(item.mega));
-              },
-              onFocus: () => {
-                if (item.mega) setMegaMounted(true);
-                setMegaOpen(Boolean(item.mega));
-              },
-              "aria-expanded": item.mega ? megaOpen : undefined,
-              whileHover: { y: -2 },
-              whileTap: { scale: 0.95 },
-              transition: { type: "spring", stiffness: 400, damping: 22 },
-              className,
-            };
-
-            // Route bağlantısı (Link) mi, bölüm çapası (a) mı?
-            return item.to ? (
-              <MotionLink key={item.label} to={item.to} {...motionProps}>
-                {item.label}
-                {underline}
-              </MotionLink>
-            ) : (
-              <motion.a key={item.label} href={item.href} {...motionProps}>
-                {item.label}
-                {underline}
-              </motion.a>
-            );
-          })}
-        </nav>
-
-        {/* Sağ taraf — sepet ve profil (menü gizliyken de sağda kalsın diye ml-auto) */}
-        <div className="ml-auto mr-2 flex items-center gap-2 sm:mr-3">
+          {/* Mobil menü butonu — md altında sol menünün yerini alır */}
           <motion.button
             type="button"
-            onClick={toggleCart}
-            aria-label={count > 0 ? `Sepet, ${count} ürün` : "Sepet"}
-            aria-current={pathname === "/sepet"}
+            onClick={() => setMobileOpen(true)}
+            aria-label="Menüyü aç"
+            aria-expanded={mobileOpen}
+            aria-controls="mobil-menu"
             className={
-              "relative grid h-10 w-10 place-items-center rounded-full transition-colors " +
-              (pathname === "/sepet" ? iconBtnActive : iconBtn)
+              "ml-2 grid h-10 w-10 place-items-center rounded-full transition-colors md:hidden " +
+              iconBtn
             }
-            whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             transition={{ type: "spring", stiffness: 400, damping: 18 }}
           >
-            <NavIcon name="shop" />
-            {/* Adet rozeti — sepette ürün varken görünür */}
-            {count > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">
-                {count > 99 ? "99+" : count}
-              </span>
-            )}
+            <NavIcon name="menu" />
           </motion.button>
-          <MotionLink
-            to="/hesap"
-            aria-label="Profil"
-            aria-current={pathname === "/hesap"}
-            className={
-              "grid h-10 w-10 place-items-center rounded-full transition-colors " +
-              (pathname === "/hesap" ? iconBtnActive : iconBtn)
-            }
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            transition={{ type: "spring", stiffness: 400, damping: 18 }}
-          >
-            <NavIcon name="user" />
-          </MotionLink>
-        </div>
-      </div>
 
-      {/* Ürünler mega menüsü — header'ın hemen altında, tam genişlikte açılır */}
-      {megaMounted && (
-        <ProductsMegaMenu
-          open={megaOpen}
-          onNavigate={() => setMegaOpen(false)}
-        />
-      )}
-    </motion.header>
+          {/* Sol menü — tıklanan öğenin altı çizili olur */}
+          <nav className="hidden items-center gap-1.5 md:flex">
+            {nav.map((item, i) => {
+              const isActive = active === i;
+              const className =
+                "relative px-3 py-2 text-sm font-semibold transition-colors " +
+                (isActive ? navActive : navInactive);
+              // Alt çizgi: layoutId sayesinde sekmeler arasında kayarak geçer
+              const underline = isActive && (
+                <motion.span
+                  layoutId="nav-underline"
+                  className={
+                    "absolute inset-x-3 bottom-1 h-0.5 rounded-full " + navUnderline
+                  }
+                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                />
+              );
+              const motionProps = {
+                onClick: () => setActive(i),
+                // Ürünler'e gelince mega menü açılır, diğer sekmelerde kapanır
+                onMouseEnter: () => {
+                  if (item.mega) setMegaMounted(true);
+                  setMegaOpen(Boolean(item.mega));
+                },
+                onFocus: () => {
+                  if (item.mega) setMegaMounted(true);
+                  setMegaOpen(Boolean(item.mega));
+                },
+                "aria-expanded": item.mega ? megaOpen : undefined,
+                whileHover: { y: -2 },
+                whileTap: { scale: 0.95 },
+                transition: { type: "spring", stiffness: 400, damping: 22 },
+                className,
+              };
+
+              // Route bağlantısı (Link) mi, bölüm çapası (a) mı?
+              return item.to ? (
+                <MotionLink key={item.label} to={item.to} {...motionProps}>
+                  {item.label}
+                  {underline}
+                </MotionLink>
+              ) : (
+                <motion.a key={item.label} href={item.href} {...motionProps}>
+                  {item.label}
+                  {underline}
+                </motion.a>
+              );
+            })}
+          </nav>
+
+          {/* Sağ taraf — sepet ve profil (menü gizliyken de sağda kalsın diye ml-auto) */}
+          <div className="ml-auto mr-2 flex items-center gap-2 sm:mr-3">
+            <motion.button
+              type="button"
+              onClick={toggleCart}
+              aria-label={count > 0 ? `Sepet, ${count} ürün` : "Sepet"}
+              aria-current={pathname === "/sepet"}
+              className={
+                "relative grid h-10 w-10 place-items-center rounded-full transition-colors " +
+                (pathname === "/sepet" ? iconBtnActive : iconBtn)
+              }
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 400, damping: 18 }}
+            >
+              <NavIcon name="shop" />
+              {/* Adet rozeti — sepette ürün varken görünür */}
+              {count > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+                  {count > 99 ? "99+" : count}
+                </span>
+              )}
+            </motion.button>
+            <MotionLink
+              to="/hesap"
+              aria-label="Profil"
+              aria-current={pathname === "/hesap"}
+              className={
+                "grid h-10 w-10 place-items-center rounded-full transition-colors " +
+                (pathname === "/hesap" ? iconBtnActive : iconBtn)
+              }
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 400, damping: 18 }}
+            >
+              <NavIcon name="user" />
+            </MotionLink>
+          </div>
+        </div>
+
+        {/* Ürünler mega menüsü — header'ın hemen altında, tam genişlikte açılır */}
+        {megaMounted && (
+          <ProductsMegaMenu
+            open={megaOpen}
+            onNavigate={() => setMegaOpen(false)}
+          />
+        )}
+      </motion.header>
+
+      {/* Header'ın dışında: motion.header transform aldığı için içindeki
+          fixed panel ekrana değil header'a göre konumlanırdı. */}
+      <MobileMenu
+        open={mobileOpen}
+        onClose={closeMobile}
+        nav={nav}
+        active={active}
+      />
+    </>
   );
 }

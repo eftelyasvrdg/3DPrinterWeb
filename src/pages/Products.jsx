@@ -22,7 +22,7 @@ import indirimHeader from "../assets/indirim.jpeg";
 const INITIAL_FILTERS = {
   cats: [],
   colors: [],
-  priceId: null,
+  priceIds: [],
   // onlyDiscount: yalnızca indirimli (oldPrice'ı olan) ürünleri göster
   onlyDiscount: false,
   sort: "onerilen",
@@ -43,13 +43,16 @@ export default function ProductsPage() {
   useEffect(() => {
     const kategori = searchParams.get(KATEGORI_PARAM);
     const renk = searchParams.get("renk");
-    const fiyat = searchParams.get("fiyat");
+    // fiyat birden fazla aralık alabilir: ?fiyat=0-500,500-1500
+    const fiyatlar = (searchParams.get("fiyat") ?? "")
+      .split(",")
+      .filter((id) => PRICE_RANGES.some((r) => r.id === id));
     const sirala = searchParams.get("sirala");
     const indirim = searchParams.get(INDIRIM_PARAM) === "1";
     setFilters({
       cats: kategori ? [kategori] : [],
       colors: renk ? [renk] : [],
-      priceId: PRICE_RANGES.some((r) => r.id === fiyat) ? fiyat : null,
+      priceIds: fiyatlar,
       onlyDiscount: indirim,
       // İndirim sekmesinden gelindiğinde varsayılan sıralama indirim oranı
       sort: SORT_OPTIONS.some((s) => s.id === sirala)
@@ -74,7 +77,9 @@ export default function ProductsPage() {
 
   // Filtreleme + sıralama
   const filtered = useMemo(() => {
-    const range = PRICE_RANGES.find((r) => r.id === filters.priceId);
+    const ranges = PRICE_RANGES.filter((r) => filters.priceIds.includes(r.id));
+    const inRange = (price, r) =>
+      (r.min == null || price >= r.min) && (r.max == null || price <= r.max);
     let list = products.filter((p) => {
       if (filters.cats.length && !filters.cats.includes(p.category)) return false;
       if (
@@ -82,10 +87,8 @@ export default function ProductsPage() {
         !(p.colors ?? []).some((c) => filters.colors.includes(c.name))
       )
         return false;
-      if (range) {
-        if (range.min != null && p.price < range.min) return false;
-        if (range.max != null && p.price > range.max) return false;
-      }
+      // Seçilen fiyat aralıklarından en az birine uymalı
+      if (ranges.length && !ranges.some((r) => inRange(p.price, r))) return false;
       if (filters.onlyDiscount && !isDiscounted(p)) return false;
       return true;
     });
@@ -115,12 +118,12 @@ export default function ProductsPage() {
       {/* Açık (beyaz) zemin → Header yazıları siyah (light varyant) */}
       <Header light />
 
-      {/* pt-20: header 112px; body zaten duyuru şeridi kadar (32px) aşağıdan
-          başladığı için kalan 80px verilir — görsel header'a bitişik durur. */}
-      <main className="pb-24 pt-20">
+      {/* Üst boşluk = header − duyuru şeridi: body zaten şerit kadar aşağıdan
+          başladığı için kalanı verilir — görsel header'a bitişik durur. */}
+      <main className="pb-24 pt-[calc(var(--header-h)-var(--duyuru-h))]">
         {/* Tam genişlik tanıtım görseli — ana sayfadaki kalem bölümüyle aynı
             ölçü; sabit tek görsel, hover'da değişmez. */}
-        <section className="relative h-[calc(100svh-112px)] min-h-120 w-full overflow-hidden bg-platinum">
+        <section className="relative h-[calc(100svh-var(--header-h))] min-h-120 w-full overflow-hidden bg-platinum">
           <img
             src={indirimliMod ? indirimHeader : urunlerHeader}
             alt={
@@ -201,7 +204,7 @@ export default function ProductsPage() {
             className={
               "mt-6 grid gap-x-1 gap-y-8 " +
               (view === "compact"
-                ? "grid-cols-3 lg:grid-cols-8"
+                ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-8"
                 : "grid-cols-2 lg:grid-cols-4")
             }
           >

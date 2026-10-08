@@ -60,7 +60,7 @@ function DetaySekmeleri({ sekmeler }) {
   return (
     <div className="mt-10">
       {/* Sekme başlıkları — altta kayan ince gösterge çizgisi */}
-      <div className="flex gap-7 border-b border-slate-200" role="tablist">
+      <div className="flex justify-between gap-3 border-b border-slate-200 sm:justify-start sm:gap-7" role="tablist">
         {sekmeler.map((s) => (
           <button
             key={s.id}
@@ -69,7 +69,7 @@ function DetaySekmeleri({ sekmeler }) {
             aria-selected={aktif === s.id}
             onClick={() => setAktif(s.id)}
             className={
-              "relative py-3.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors " +
+              "relative whitespace-nowrap py-3.5 text-xs font-semibold uppercase tracking-[0.06em] transition-colors sm:text-[11px] sm:tracking-[0.14em] " +
               (aktif === s.id
                 ? "text-slate-900"
                 : "text-slate-400 hover:text-slate-700")
@@ -208,7 +208,7 @@ export default function ProductDetailPage() {
     <div className="min-h-screen bg-white font-franklin">
       <Header light />
 
-      <main className="pb-24 pt-32">
+      <main className="pb-24 pt-28 sm:pt-32">
         {loading && (
           <p className="mt-24 text-center text-slate-500">Ürün yükleniyor…</p>
         )}
@@ -280,8 +280,18 @@ export default function ProductDetailPage() {
                     </div>
                   )}
 
-                  {/* Ana görsel — açılar üst üste, opacity ile yumuşak geçiş */}
-                  <div className="relative aspect-4/5 flex-1 overflow-hidden bg-platinum">
+                  {/* Ana görsel — açılar üst üste, opacity ile yumuşak geçiş.
+                      Dokunmatik ekranda sola/sağa kaydırınca görsel değişir;
+                      touch-pan-y sayesinde dikey kaydırma sayfayı kaydırır. */}
+                  <motion.div
+                    className="relative aspect-4/5 flex-1 touch-pan-y overflow-hidden bg-platinum"
+                    onPanEnd={(_, info) => {
+                      const { x, y } = info.offset;
+                      if (Math.abs(x) < 50 || Math.abs(x) < Math.abs(y)) return;
+                      const n = kareler.length;
+                      setAktifGorsel((gorselIndex + (x < 0 ? 1 : -1) + n) % n);
+                    }}
+                  >
                     {kareler.map((kare, i) => {
                       const gorunur = gorselIndex === i;
                       const ortak = {
@@ -308,11 +318,11 @@ export default function ProductDetailPage() {
                     })}
 
                     {product.isNew && (
-                      <span className="absolute left-4 top-4 rounded-md border border-slate-300 bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-700 backdrop-blur">
+                      <span className="absolute left-4 top-4 rounded-md border border-slate-300 bg-white/90 px-2.5 py-1 text-xs sm:text-[11px] font-semibold uppercase tracking-wide text-slate-700 backdrop-blur">
                         Yeni
                       </span>
                     )}
-                  </div>
+                  </motion.div>
                 </div>
 
                 {/* Mobilde küçük görseller ana görselin altında yatay şerit olur */}
@@ -373,7 +383,7 @@ export default function ProductDetailPage() {
                       <p className="text-sm text-slate-400 line-through">
                         {formatPrice(product.oldPrice)}
                       </p>
-                      <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+                      <span className="rounded-md bg-slate-900 px-2 py-0.5 text-xs sm:text-[11px] font-semibold uppercase tracking-wide text-white">
                         %{discountPercent(product)} indirim
                       </span>
                     </>

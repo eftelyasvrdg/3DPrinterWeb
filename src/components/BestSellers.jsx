@@ -134,6 +134,7 @@ export default function BestSellers() {
                               images={gallery}
                               alt={product.name}
                               className="h-full w-full object-cover"
+                              touchScrub={false}
                             />
                           ) : (
                             // Görsel yoksa ilk renge göre tonlanmış silüet
@@ -156,20 +157,21 @@ export default function BestSellers() {
                           )}
 
                           {product.isNew && (
-                            <span className="absolute left-3 top-3 rounded-md border border-slate-300 bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-700 backdrop-blur">
+                            <span className="absolute left-3 top-3 rounded-md border border-slate-300 bg-white/90 px-2.5 py-1 text-xs sm:text-[11px] font-semibold uppercase tracking-wide text-slate-700 backdrop-blur">
                               Yeni
                             </span>
                           )}
 
                           {isDiscounted(product) && (
-                            <span className="absolute right-3 top-3 rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+                            <span className="absolute right-3 top-3 rounded-md bg-slate-900 px-2.5 py-1 text-xs sm:text-[11px] font-semibold uppercase tracking-wide text-white">
                               %{discountPercent(product)}
                             </span>
                           )}
 
                           {/* Görselin üstünde beliren sepete ekle — kart Link
                               içinde olduğu için tıklama gezinmeyi tetiklemesin
-                              diye preventDefault ile durduruluyor. */}
+                              diye preventDefault ile durduruluyor. Dokunmatik
+                              ekranda hover olmadığından hep görünür. */}
                           <button
                             type="button"
                             onClick={(e) => {
@@ -179,7 +181,7 @@ export default function BestSellers() {
                                 image: gallery[0],
                               });
                             }}
-                            className="absolute inset-x-0 bottom-0 cursor-pointer bg-white py-3 text-xs font-semibold uppercase tracking-[0.15em] text-black opacity-0 transition-opacity duration-300 pointer-events-none focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100"
+                            className="absolute inset-x-0 bottom-0 cursor-pointer bg-white py-3 text-xs font-semibold uppercase tracking-[0.15em] text-black opacity-0 transition-opacity duration-300 pointer-events-none focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100"
                           >
                             Sepete Ekle
                           </button>
