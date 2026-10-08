@@ -10,7 +10,9 @@ import { formatPrice } from "../utils/price";
 import { isDiscounted, discountPercent } from "../utils/discount";
 import HoverScrubImage from "./HoverScrubImage";
 
-export default function ProductGridCard({ product }) {
+// touchScrub: yatay kayan şeritlerde false verilir — parmakla yana sürükleme
+// görsel değiştirmek yerine şeridi kaydırsın (bkz. HoverScrubImage).
+export default function ProductGridCard({ product, touchScrub = true }) {
   const colors = product.colors ?? [];
   // Renk noktalarında en fazla 3 tanesini göster, kalanı "+N renk" olarak yaz
   const shown = colors.slice(0, 3);
@@ -32,6 +34,7 @@ export default function ProductGridCard({ product }) {
               images={gallery}
               alt={product.name}
               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              touchScrub={touchScrub}
             />
           ) : (
             // Placeholder — ilk renge göre hafif tonlanmış uçak silüeti

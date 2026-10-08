@@ -49,6 +49,25 @@ function Icon({ name, className = "h-4 w-4" }) {
   );
 }
 
+// "Benzer Ürünler" / "Son Görüntülenenler" listesi. Telefonda ve tablette
+// yana kayan şerit (alt alta uzun bir ızgara yerine): kartlar ekran kenarına
+// kadar taşar, bir sonraki kartın bir kısmı görünür ve kaydırılabildiği
+// anlaşılır. lg ve üstünde 4'lü ızgara.
+function UrunSeridi({ urunler }) {
+  return (
+    <div className="no-scrollbar -mx-6 mt-6 flex snap-x snap-mandatory gap-x-1 overflow-x-auto scroll-px-6 px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-y-8 lg:overflow-visible lg:px-0">
+      {urunler.map((p) => (
+        <div
+          key={p.id}
+          className="w-[44%] flex-none snap-start sm:w-[30%] lg:w-auto"
+        >
+          <ProductGridCard product={p} touchScrub={false} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // Ürün bilgisi sekmeleri.
 // Açılır/kapanır bölüm yerine sekme kullanılır: bütün paneller aynı grid
 // hücresinde üst üste durduğu için kapsayıcının yüksekliği EN UZUN panele göre
@@ -561,11 +580,7 @@ export default function ProductDetailPage() {
                 <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-800">
                   Benzer Ürünler
                 </h2>
-                <div className="mt-6 grid grid-cols-2 gap-x-1 gap-y-8 lg:grid-cols-4">
-                  {benzer.map((p) => (
-                    <ProductGridCard key={p.id} product={p} />
-                  ))}
-                </div>
+                <UrunSeridi urunler={benzer} />
               </section>
             )}
 
@@ -576,11 +591,7 @@ export default function ProductDetailPage() {
                 <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-800">
                   Son Görüntülenenler
                 </h2>
-                <div className="mt-6 grid grid-cols-2 gap-x-1 gap-y-8 lg:grid-cols-4">
-                  {sonGezilen.map((p) => (
-                    <ProductGridCard key={p.id} product={p} />
-                  ))}
-                </div>
+                <UrunSeridi urunler={sonGezilen} />
               </section>
             )}
           </div>
