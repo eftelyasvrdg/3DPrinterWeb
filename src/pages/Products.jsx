@@ -13,7 +13,9 @@ import {
   SORT_OPTIONS,
   INDIRIM_PARAM,
   KATEGORI_PARAM,
-  uniqueCategories,
+  CATEGORY_FILTERS,
+  COLOR_FAMILIES,
+  urunRenkAilesindeMi,
 } from "../data/filters";
 import { isDiscounted, discountPercent } from "../utils/discount";
 import urunlerHeader from "../assets/urunler_anasayfa.jpeg";
@@ -63,17 +65,9 @@ export default function ProductsPage() {
     });
   }, [searchParams]);
 
-  // Filtre seçenekleri veriden türetilir (backend değişse de otomatik güncel)
-  const categories = useMemo(() => uniqueCategories(products), [products]);
-  const colorOptions = useMemo(() => {
-    const m = new Map();
-    products.forEach((p) =>
-      (p.colors ?? []).forEach((c) => {
-        if (!m.has(c.name)) m.set(c.name, c.hex);
-      }),
-    );
-    return [...m].map(([name, hex]) => ({ name, hex }));
-  }, [products]);
+  // Kategori ve renk filtreleri sabit listelerden gelir (bkz. data/filters.js).
+  const categories = CATEGORY_FILTERS;
+  const colorOptions = COLOR_FAMILIES;
 
   // Filtreleme + sıralama
   const filtered = useMemo(() => {
@@ -82,10 +76,7 @@ export default function ProductsPage() {
       (r.min == null || price >= r.min) && (r.max == null || price <= r.max);
     let list = products.filter((p) => {
       if (filters.cats.length && !filters.cats.includes(p.category)) return false;
-      if (
-        filters.colors.length &&
-        !(p.colors ?? []).some((c) => filters.colors.includes(c.name))
-      )
+      if (filters.colors.length && !urunRenkAilesindeMi(p, filters.colors))
         return false;
       // Seçilen fiyat aralıklarından en az birine uymalı
       if (ranges.length && !ranges.some((r) => inRange(p.price, r))) return false;

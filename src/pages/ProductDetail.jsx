@@ -446,6 +446,16 @@ export default function ProductDetailPage() {
                   </div>
                 )}
 
+                {/* Renk seçeneği olmayan ürünlerde renk düz metin olarak yazılır */}
+                {colors.length === 0 && product.renk && (
+                  <div className="mt-8">
+                    <span className="text-xs uppercase tracking-[0.18em] text-slate-400">
+                      Renk
+                    </span>
+                    <p className="mt-2 text-sm text-slate-700">{product.renk}</p>
+                  </div>
+                )}
+
                 {/* Adet + sepete ekle */}
                 <div className="mt-8 flex items-stretch gap-2">
                   {/* Adet seçici — sadece ince çerçeve, etiket yok */}
@@ -545,17 +555,28 @@ export default function ProductDetailPage() {
                               {colors.length}
                             </li>
                           )}
+                          {colors.length === 0 && product.renk && (
+                            <li>
+                              <span className="text-slate-400">Renk · </span>
+                              {product.renk}
+                            </li>
+                          )}
+                          {product.ekstraDetay && (
+                            <li>
+                              <span className="text-slate-400">Ekstra Detay · </span>
+                              {product.ekstraDetay}
+                            </li>
+                          )}
                         </ul>
                       ),
                     },
                     {
                       id: "uretim",
-                      label: "Üretim & Bakım",
+                      label: "Bakım",
                       content: (
                         <p>
-                          Her parça sipariş üzerine üretilir, elde zımparalanıp
-                          cilalanır. Nemli bir bezle silmen yeterlidir; çözücü içeren
-                          temizleyicilerden kaçın.
+                          {product.bakim ??
+                            "Nemli bir bezle silmen yeterlidir; çözücü içeren temizleyicilerden ve yüksek ısıdan kaçın."}
                         </p>
                       ),
                     },

@@ -6,14 +6,14 @@ import kalem1 from "../assets/pens/kalem1.png";
 
 // Kategori kartları — hero'nun hemen altında, dört sütunlu, kenardan
 // kenara (full-bleed) galeri. Gerçek ürün fotoğrafı henüz yalnızca
-// "Ölçek Modeller" için var (bkz. productGallery.js → kalem1); diğerleri
+// "Talon Kalemleri" için var (bkz. productGallery.js → kalem1); diğerleri
 // gelene dek nötr gri blok (Tailwind gray 400/300 sırayla tekrar eder)
 // yeterli, sade bir yer tutucu. `category` değeri products.json'daki
 // `category` alanıyla birebir eşleşir (ProductsMegaMenu'deki ?kategori=
 // yönlendirmesiyle aynı sözleşme).
 const CATEGORIES = [
-  { label: "Ölçek Modeller", category: "Ölçek Model", image: kalem1 },
-  { label: "Kokpit Replikaları", category: "Replika", tone: "bg-gray-300" },
+  { label: "Talon Kalemleri", category: "Talon Kalemleri", image: kalem1 },
+  { label: "Uçak Modelleri", category: "Uçak Modelleri", tone: "bg-gray-300" },
   { label: "Masaüstü Modeller", category: "Masaüstü", tone: "bg-gray-400" },
   { label: "Aksesuarlar", category: "Aksesuar", tone: "bg-gray-300" },
 ];

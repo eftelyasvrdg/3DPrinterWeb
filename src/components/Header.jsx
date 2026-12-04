@@ -7,9 +7,16 @@ import { useCart } from "../context/CartContext";
 import { UCRETSIZ_KARGO_LIMITI } from "../utils/shipping";
 // Ürünler sayfasındaki "İndirimli" filtresini açan sorgu anahtarı
 import { INDIRIM_PARAM } from "../data/filters";
+// Ana logo — assets/logos altındaki yüksek çözünürlüklü PNG (saydam).
+// Açık (beyaz) header zemininde koyu varyant kullanılır ki okunur kalsın.
+import talonLogo from "../assets/logos/Talon_main_logo.png";
+import talonLogoKoyu from "../assets/logos/Talon_logo_koyu.png";
 
 // motion + react-router Link — animasyonlu, SPA içi gezinen bağlantı
 const MotionLink = motion.create(Link);
+
+// Sepet ve profil ikonları şimdilik gizli; tekrar açmak için true yap.
+const SEPET_PROFIL_GOSTER = false;
 
 // İkonlar (harici kütüphane yok — inline SVG, currentColor ile renk alır).
 // Menü öğelerinin (Ana Sayfa, Ürünler, …) artık ikonu yok, sade metin;
@@ -205,10 +212,6 @@ export default function Header({ light = false, solid = false }) {
         : light
           ? "bg-transparent border-b border-slate-200"
           : "bg-transparent";
-  const logoText = onLight ? "text-slate-900" : "text-white drop-shadow";
-  const logoBadge = onLight
-    ? "bg-slate-900/5 text-slate-900 ring-1 ring-slate-900/10"
-    : "bg-white/15 text-white ring-1 ring-white/25 backdrop-blur";
   const navInactive = onLight
     ? "text-slate-700 hover:text-slate-900"
     : "text-white/90 drop-shadow hover:text-white";
@@ -251,15 +254,17 @@ export default function Header({ light = false, solid = false }) {
               ikonlar farklı genişlikte olduğu için akışta ortalanamıyor) */}
           <Link
             to="/"
-            className={
-              "absolute left-1/2 -translate-x-1/2 flex items-center gap-2 text-xl font-bold tracking-wide " +
-              logoText
-            }
+            aria-label="Ana sayfa"
+            className="absolute left-1/2 -translate-x-1/2 translate-y-3 flex items-center sm:translate-y-1.5"
           >
-            <span className={"grid h-9 w-9 place-items-center rounded-lg " + logoBadge}>
-              F16
-            </span>
-            <span>FORGE</span>
+            {/* Yüksek çözünürlüklü kare logo; object-contain ile bozulmadan ölçeklenir.
+                Açık zeminde (scroll/iç sayfa) koyu logo, koyu hero üstünde ana logo. */}
+            <img
+              src={onLight ? talonLogoKoyu : talonLogo}
+              alt="Talon"
+              className="h-32 w-auto select-none sm:h-32"
+              draggable={false}
+            />
           </Link>
 
           {/* Mobil menü butonu — md altında sol menünün yerini alır */}
@@ -329,7 +334,9 @@ export default function Header({ light = false, solid = false }) {
             })}
           </nav>
 
-          {/* Sağ taraf — sepet ve profil (menü gizliyken de sağda kalsın diye ml-auto) */}
+          {/* Sağ taraf — sepet ve profil (menü gizliyken de sağda kalsın diye ml-auto).
+              Şimdilik gizli: tekrar göstermek için SEPET_PROFIL_GOSTER=true yap. */}
+          {SEPET_PROFIL_GOSTER && (
           <div className="ml-auto mr-2 flex items-center gap-2 sm:mr-3">
             <motion.button
               type="button"
@@ -367,6 +374,7 @@ export default function Header({ light = false, solid = false }) {
               <NavIcon name="user" />
             </MotionLink>
           </div>
+          )}
         </div>
 
         {/* Ürünler mega menüsü — header'ın hemen altında, tam genişlikte açılır */}

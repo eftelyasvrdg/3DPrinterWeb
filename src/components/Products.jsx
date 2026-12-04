@@ -17,7 +17,7 @@ export default function Products() {
             F-16'ya Özel 3D Baskılar
           </h2>
           <p className="mt-4 text-lg text-slate-600">
-            Ölçek modellerden kişiye özel filo replikalarına — her parça yüksek
+            Kalemlerden kişiye özel uçak modellerine — her parça yüksek
             detayla üretilir.
           </p>
         </div>

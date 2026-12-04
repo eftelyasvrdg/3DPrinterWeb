@@ -1,32 +1,15 @@
 [
   {
-    "id": "f16-scale-148",
-    "name": "Füze Kalem — Metalik Seri",
-    "category": "Ölçek Model",
-    "material": "Reçine · Metalik boya",
-    "description": "Kanatçık ve gövde detaylarıyla gerçek bir füzeden ölçeklenmiş, metalik görünümlü tükenmez kalem. Masada hem yazı aracı hem koleksiyon parçası.",
-    "price": 649.9,
-    "isNew": true,
-    "colors": [
-      { "name": "Titanyum Gri", "hex": "#8a8d90" },
-      { "name": "Gümüş", "hex": "#c0c4c9" },
-      { "name": "Antrasit", "hex": "#3a3f45" }
-    ],
-    "image": ""
-  },
-  {
     "id": "f16-cockpit",
-    "name": "Füze Kalem ve Kuyruk Standı",
-    "category": "Aksesuar",
+    "name": "AIM-9X",
+    "category": "Talon Kalemleri",
     "material": "PLA+ · Tükenmez kalem içi",
-    "description": "Turuncu ve kahverengi bant detaylı füze gövdeli tükenmez kalem. Füze kuyruğu formundaki siyah standı sayesinde masada dik olarak sergilenir.",
+    "description": "Efsanevi AIM-9X hava-hava füzesinden ilham alan bu özel kalem, yüksek hassasiyetli 3D baskı teknolojisiyle masanıza taşınıyor. Füze gövdesinin içinde gizlenen yazı ucu, koleksiyonluk bir modeli günlük kullanıma uygun bir kaleme dönüştürüyor. Havacılık ve savunma sanayi tutkunları için benzersiz bir koleksiyon parçası ve hediye seçeneği sunarken, dikkat çekici duruşuyla çalışma alanınıza güçlü bir karakter katıyor.",
     "price": 449.9,
     "oldPrice": 549.9,
     "isNew": false,
-    "colors": [
-      { "name": "Füze Grisi", "hex": "#a3a7ab" },
-      { "name": "Siyah", "hex": "#1a1a1a" }
-    ],
+    "renk": "Mat gri gövde, beyaz burun, sarı ve kahverengi şerit detayları",
+    "renkAileleri": ["Gri"],
     "image": ""
   },
   {
@@ -47,7 +30,7 @@
   {
     "id": "f16-keychain",
     "name": "F-16 Uçuş Kumandası Replikası",
-    "category": "Replika",
+    "category": "Uçak Modelleri",
     "material": "PETG · Metal görünümlü taban",
     "description": "Tetik, kırmızı silah butonu ve başparmak düğmeleriyle F-16 yan kumanda kolunun birebir replikası. Tırtıklı gümüş tabanı üzerinde masaüstü sergileme parçası.",
     "price": 2899.9,
@@ -60,35 +43,72 @@
     "image": ""
   },
   {
-    "id": "f16-wall-art",
-    "name": "F-16 Duvar Panosu",
-    "category": "Dekor",
+    "id": "aim120-amraam",
+    "name": "AIM-120 AMRAAM Füze Modeli",
+    "category": "Masaüstü",
     "material": "PLA · Çok renkli",
-    "description": "Silüet ve rozet detaylarıyla duvara asılabilen dekoratif pano.",
-    "price": 899.9,
-    "oldPrice": 1199.9,
-    "isNew": false,
+    "description": "Beyaz radar başlığı, sarı ve kahverengi bant detayları ile kuyruk kanatçıklarıyla AIM-120 AMRAAM havadan havaya füzesinin ölçekli modeli. Kanatları üzerinde dik durarak masada sergilenir.",
+    "price": 699.9,
+    "isNew": true,
     "colors": [
-      { "name": "Camo Yeşil", "hex": "#4a5d3a" },
-      { "name": "Lacivert", "hex": "#1e2a44" },
-      { "name": "Beyaz", "hex": "#f2f2f0" }
+      { "name": "Füze Grisi", "hex": "#a3a7ab" },
+      { "name": "Beyaz Başlık", "hex": "#f2f2f0" }
     ],
     "image": ""
   },
   {
-    "id": "f16-custom-squadron",
-    "name": "Özel Filo Modeli",
-    "category": "Kişiye Özel",
-    "material": "Reçine · Sipariş üzerine",
-    "description": "Kendi filo numaran ve boya şemanla üretilen kişiye özel F-16 modeli.",
-    "price": 3499.9,
+    "id": "hellfire-agm114",
+    "name": "AGM-114 Hellfire Füze Modeli",
+    "category": "Masaüstü",
+    "material": "PLA · Mat doku",
+    "description": "Olive yeşil gövdesi, sarı bant detayları ve arka kanatçıklarıyla AGM-114 Hellfire havadan karaya füzesinin ölçekli modeli. Masada sergilenebilen detaylı koleksiyon parçası.",
+    "price": 749.9,
     "isNew": true,
     "colors": [
-      { "name": "Camo Yeşil", "hex": "#4a5d3a" },
-      { "name": "Antrasit", "hex": "#3a3f45" },
-      { "name": "Gümüş", "hex": "#c0c4c9" },
-      { "name": "Lacivert", "hex": "#1e2a44" },
-      { "name": "Kırmızı", "hex": "#8c2f2f" }
+      { "name": "Olive Yeşil", "hex": "#4a5338" },
+      { "name": "Antrasit", "hex": "#3a3f45" }
+    ],
+    "image": ""
+  },
+  {
+    "id": "oturan-pilot",
+    "name": "Oturan Pilot Figürü",
+    "category": "Masaüstü",
+    "material": "Reçine · Mat doku",
+    "description": "Kaskı, oksijen maskesi ve uçuş tulumu detaylarıyla oturur pozdaki jet pilotu figürü. Yüksek detaylı koleksiyon ve diorama parçası.",
+    "price": 549.9,
+    "isNew": true,
+    "colors": [
+      { "name": "Olive Yeşil", "hex": "#7d8a5c" },
+      { "name": "Antrasit", "hex": "#3a3f45" }
+    ],
+    "image": ""
+  },
+  {
+    "id": "pilot-bust",
+    "name": "Pilot Büstü",
+    "category": "Masaüstü",
+    "material": "Reçine · Mat doku",
+    "description": "Kask, oksijen maskesi ve uçuş teçhizatı detaylarıyla yüksek detaylı jet pilotu büstü. Masaüstü ve raf için etkileyici bir koleksiyon parçası.",
+    "price": 629.9,
+    "isNew": true,
+    "colors": [
+      { "name": "Olive Yeşil", "hex": "#7d8a5c" },
+      { "name": "Antrasit", "hex": "#3a3f45" }
+    ],
+    "image": ""
+  },
+  {
+    "id": "pilot-bust-klasik",
+    "name": "Klasik Pilot Büstü",
+    "category": "Masaüstü",
+    "material": "Reçine · Mat doku",
+    "description": "Vizörlü kaskı, filo armalı uçuş ceketi ve oksijen maskesi detaylarıyla kaide üzerinde klasik jet pilotu büstü. Raf ve masaüstü için şık bir sergileme parçası.",
+    "price": 699.9,
+    "isNew": true,
+    "colors": [
+      { "name": "Gri", "hex": "#9a9ea2" },
+      { "name": "Antrasit", "hex": "#3a3f45" }
     ],
     "image": ""
   }

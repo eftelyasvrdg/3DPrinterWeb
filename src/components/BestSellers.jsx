@@ -9,10 +9,28 @@ import { formatPrice } from "../utils/price";
 import { isDiscounted, discountPercent } from "../utils/discount";
 import HoverScrubImage from "./HoverScrubImage";
 
+// Öne çıkan ürünler — en fazla 5 tanesi, bu sırayla gösterilir.
+// Buradaki id'ler products.json ile eşleşir; sırayı/ürünleri değiştirmek
+// için bu listeyi güncellemek yeterli.
+const FEATURED_IDS = [
+  "f16-desk-metal", // Pilot Ceketi Kalemlik
+  "aim120-amraam", // AIM-120 AMRAAM Füze Modeli
+  "f16-cockpit", // Füze Kalem ve Kuyruk Standı (fpen)
+  "hellfire-agm114", // AGM-114 Hellfire Füze Modeli
+  "f16-keychain", // F-16 Uçuş Kumandası Replikası (joystick)
+];
+
 // Çok Satanlar — görsel + ürün bilgisi taşıyan, yana kaydırılabilen kartlar.
 export default function BestSellers() {
   const { products, loading, error } = useProducts();
   const { addItem } = useCart();
+
+  // Yalnızca öne çıkan ürünler, FEATURED_IDS sırasıyla (en fazla 5).
+  const featured = FEATURED_IDS.map((id) =>
+    products.find((p) => p.id === id),
+  )
+    .filter(Boolean)
+    .slice(0, 5);
 
   // Şeridin referansı — ok butonları bununla yatay kaydırır
   const stripRef = useRef(null);
@@ -109,7 +127,7 @@ export default function BestSellers() {
               whileInView="show"
               viewport={viewport}
             >
-              {products.map((product) => {
+              {featured.map((product) => {
                 // Renk noktalarında en fazla 3 tanesini göster, kalanı "+N renk" olarak yaz
                 const colors = product.colors ?? [];
                 const shown = colors.slice(0, 3);

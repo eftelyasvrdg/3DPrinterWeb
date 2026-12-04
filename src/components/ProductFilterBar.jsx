@@ -337,10 +337,10 @@ export default function ProductFilterBar({
         <div className="flex flex-col">
           {categories.map((c) => (
             <CheckRow
-              key={c}
-              label={c}
-              checked={filters.cats.includes(c)}
-              onChange={() => toggleCat(c)}
+              key={c.value}
+              label={c.label}
+              checked={filters.cats.includes(c.value)}
+              onChange={() => toggleCat(c.value)}
             />
           ))}
         </div>

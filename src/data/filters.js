@@ -25,6 +25,49 @@ export const uniqueCategories = (products) => [
   ...new Set(products.map((p) => p.category)),
 ];
 
+// Ürünler sayfasındaki kategori filtreleri — sabit liste ve sıra.
+// value: products.json'daki `category` alanıyla birebir eşleşir (filtreleme).
+// label: kullanıcıya gösterilen ad.
+export const CATEGORY_FILTERS = [
+  { value: "Uçak Modelleri", label: "Uçak Modelleri" },
+  { value: "Masaüstü", label: "Masaüstü Modeller" },
+  { value: "Talon Kalemleri", label: "Talon Kalemleri" },
+  { value: "Aksesuar", label: "Aksesuarlar" },
+];
+
+// Renk filtreleri — ürünlerin özel renk adları (ör. "Olive Yeşil", "Füze
+// Grisi", "Deri Kahve", "Antrasit") burada geniş renk ailelerine toplanır.
+// keywords: renk adında geçince o aileye sayılır (küçük harf, Türkçe).
+export const COLOR_FAMILIES = [
+  { name: "Yeşil", hex: "#4a5d3a", keywords: ["yeşil", "haki", "olive", "camo"] },
+  {
+    name: "Gri",
+    hex: "#9a9ea2",
+    keywords: ["gri", "gümüş", "antrasit", "titanyum", "platin"],
+  },
+  { name: "Kahverengi", hex: "#94664a", keywords: ["kahve", "deri", "bronz"] },
+  { name: "Siyah", hex: "#1a1a1a", keywords: ["siyah"] },
+  { name: "Mavi", hex: "#2b4a8f", keywords: ["mavi", "lacivert"] },
+];
+
+// Bir ürün renginin (ör. "Olive Yeşil") hangi renk ailesine düştüğünü bulur.
+export const renkAilesi = (colorName = "") => {
+  const ad = colorName.toLocaleLowerCase("tr");
+  return (
+    COLOR_FAMILIES.find((f) => f.keywords.some((k) => ad.includes(k)))?.name ??
+    null
+  );
+};
+
+// Ürün, seçili renk ailelerinden en az birine uyuyor mu?
+// Renk dairesi olmayan ürünler, isteğe bağlı `renkAileleri` alanıyla
+// doğrudan bir/birkaç aileye atanabilir (ör. AIM-9X → ["Gri"]).
+export const urunRenkAilesindeMi = (product, families) => {
+  const acik = product.renkAileleri ?? [];
+  if (acik.some((f) => families.includes(f))) return true;
+  return (product.colors ?? []).some((c) => families.includes(renkAilesi(c.name)));
+};
+
 // Sıralama seçenekleri
 export const SORT_OPTIONS = [
   { id: "onerilen", label: "Önerilen" },

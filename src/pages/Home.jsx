@@ -6,7 +6,7 @@ import FeaturedMissile from "../components/FeaturedMissile";
 import Testimonials from "../components/Testimonials";
 import Footer from "../components/Footer";
 import { fadeInUp, fadeInRight, staggerContainer } from "../motion";
-import f16Main from "../assets/f16_main1.jpg";
+import f16Main from "../assets/MainBackground/f16_main2.jpeg";
 import fuze from "../assets/fuze_arkaplansiz.png";
 import joystick1 from "../assets/joysticks/joystick1.jpeg";
 import joystick2 from "../assets/joysticks/joystick2.jpeg";
@@ -105,15 +105,15 @@ export default function Home() {
             variants={fadeInUp}
             className="mb-3 text-sm font-medium uppercase tracking-[0.3em] text-white/70"
           >
-            F-16'ya Özel 3D Baskı
+            Gökyüzünü evine taşı
           </motion.p>
           <motion.h1
             variants={fadeInUp}
-            className="text-6xl font-bold leading-[0.95] text-white md:text-8xl"
+            className="text-7xl font-bold leading-[0.95] text-white md:text-9xl"
           >
-            F-16
+            UÇUŞA
             <br />
-            <span className="text-white/60">FIGHTING FALCON</span>
+            <span className="text-white/60">HAZIR</span>
           </motion.h1>
 
         </motion.div>
